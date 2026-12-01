@@ -94,7 +94,6 @@ module environment 'br/public:avm/res/app/managed-environment:0.16.0' = {
   params: {
     name: 'cae-${namePrefix}'
     location: location
-    // Zone redundancy requires a virtual network; not needed for the lab
     zoneRedundant: false
     publicNetworkAccess: 'Enabled'
     appLogsConfiguration: {
@@ -206,9 +205,9 @@ module server 'br/public:avm/res/app/container-app:0.23.0' = {
 // New virtual networks no longer get default outbound internet access, so the
 // node needs an explicit way out to reach GitHub, the server, and Azure.
 // A public IP address on the NIC is the cheapest option for a single lab
-// machine; a NAT gateway on the subnet is the recommended choice for a fleet.
+// machine. A NAT gateway on the subnet is the recommended choice for a fleet.
 // The security group allows RDP from one address so you can sign in and look
-// around; the built-in rules deny every other inbound connection.
+// around. The built-in rules deny every other inbound connection.
 module nodeSecurityGroup 'br/public:avm/res/network/network-security-group:0.5.3' = {
   name: 'node-security-group'
   params: {
