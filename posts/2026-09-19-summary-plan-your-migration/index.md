@@ -60,7 +60,7 @@ custom_template: "custom-lesson"
 <ul>
 <li><em>The Microsoft DSC Handbook</em>, Chapter 11 — the full written treatment of this material</li>
 <li><em>The Microsoft DSC Handbook</em>, Chapter 6 — how the PowerShell adapters work internally</li>
-<li><a href="https://learn.microsoft.com/powershell/dsc/">Microsoft DSC documentation</a></li>
+<li><a href="https://learn.microsoft.com/powershell/dsc/overview?view=dsc-3.0">Microsoft DSC documentation</a></li>
 </ul>
 <h2 id="next-module">Next module</h2>
 <p>You know what you own and where each piece is going. Module 2 walks all four paths against the Bindery estate, starting with the least invasive one: translating a <code>Configuration</code> script into a configuration document while the resource code underneath stays byte-for-byte identical.</p>
