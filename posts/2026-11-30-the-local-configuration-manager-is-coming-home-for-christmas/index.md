@@ -204,7 +204,7 @@ The comparison of a standard pull server with a pull server running on Azure Con
 
 A virtual machine is used to maintain the state of the LCM node. Now, download the [lab files][14] to a directory of your choice and open PowerShell in that directory. The files `registry.dsc.config.yaml` and `azure/main.bicep` are located in that directory.
 
-The OpenDSC LCM version is used in combination with the [Microsoft DSC engine version 3.2.3][34] on the server side.
+The OpenDSC LCM version is used in combination with the [Microsoft DSC engine version 3.3.0][34] on the server side.
 
 The final architecture of this lab is shown in Figure 2. It consists of two [Azure Verified Modules][09], creating a container registry for the OpenDSC pull server image and deploying the pull server on Azure Container Apps, a Windows node and the necessary infrastructure.
 
@@ -495,7 +495,7 @@ What chore on your old pull server do you want to hand over first?
 [31]: https://github.com/opendsc/opendsc/blob/v0.5.1/docs/pull-server/parameter-merging.md
 [32]: https://github.com/opendsc/opendsc/blob/v0.5.1/docs/pull-server/architecture.md
 [33]: https://learn.microsoft.com/azure/container-apps/ingress-overview
-[34]: https://github.com/PowerShell/DSC/releases/tag/v3.2.3
+[34]: https://github.com/PowerShell/DSC/releases/tag/v3.3.0
 [36]: https://learn.microsoft.com/azure/container-apps/client-certificate-authorization
 [37]: https://github.com/Gijsreyn/opendsc/blob/beb35b352d4a7350de6745e5d1d09699ecdf2d3a/src/OpenDsc.Server/Authentication/ForwardedClientCertificateExtensions.cs
 [38]: https://github.com/Gijsreyn/opendsc/blob/beb35b352d4a7350de6745e5d1d09699ecdf2d3a/src/OpenDsc.Server/Dockerfile

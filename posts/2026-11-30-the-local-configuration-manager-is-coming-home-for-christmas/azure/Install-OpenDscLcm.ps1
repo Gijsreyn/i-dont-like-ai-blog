@@ -9,7 +9,7 @@
     both, and adds dsc.exe to the machine PATH.
 #>
 param(
-    [string]$DscVersion = '3.2.3',
+    [string]$DscVersion = '3.3.0',
     [string]$OpenDscVersion = '0.5.1'
 )
 
