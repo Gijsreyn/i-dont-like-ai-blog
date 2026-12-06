@@ -19,10 +19,10 @@ I need to make a couple of points clear before we go any further. OpenDSC is in 
 
 The following topics will be covered in this guide:
 
-- The historical roles of the LCM and the surviving functionalities within Microsoft DSC.
-- Practical methods for utilizing these remaining functions.
-- The fundamental architecture of LCMs and pull servers within the OpenDSC ecosystem.
-- The process of deploying pull servers via Azure Container Apps.
+- The historical roles of the LCM and the surviving functionalities within Microsoft DSC
+- Practical methods for utilizing these remaining functions
+- The fundamental architecture of LCMs and pull servers within the OpenDSC ecosystem
+- The process of deploying pull servers via Azure Container Apps
 
 To go directly to the hands-on lab, skip to the [Moving the pull server to Azure Container Apps][46] section.
 
@@ -79,11 +79,14 @@ The [overview][04] states: "The DSC command line tool invokes the specified DSC 
 
 I've been following the development of Microsoft DSC since 2024. My take on why the LCM was left out of Microsoft DSC is that Microsoft has made a strategic decision to focus on the resources for DSC, and leave the LCM to other tools.
 
-1. **Cross-platform portability.** Microsoft DSC is a platform for state management that is designed to be cross-platform, i.e. it can run on Windows, macOS, and Linux without the need for PowerShell. Microsoft DSC maintains backward compatibility with PowerShell resources [via adapters][04].
-2. **Modular ownership.** The old LCM was a monolithic delivery, scheduling, reporting, and enforcement mechanism. `dsc` provides a single command line interface that allows the calling application to verify a document, decide whether to run an application, and send the JSON output to the appropriate reporting mechanism.
-3. **Leveraging existing schedulers.** If the organization already uses some form of management agent or CI/CD pipeline to schedule jobs, then the organization can simply use `dsc` as part of that job. However, the organization must then take on the responsibility of the LCM in order to implement the document delivery, scheduling, reporting and enforcement functionality.
+Three factors help explain this strategic shift:
 
-The following table summarizes the responsibilities of the LCM and how they are handled in Microsoft DSC.
+1. **Cross-platform portability.** Microsoft DSC is a platform for state management that is designed to be cross-platform, i.e. it can run on Windows, macOS, and Linux without the need for PowerShell. Microsoft DSC maintains backward compatibility with PowerShell resources [via adapters][04].
+1. **Modular ownership.** The old LCM was a monolithic delivery, scheduling, reporting, and enforcement mechanism. `dsc` provides a single command line interface that allows the calling application to verify a document, decide whether to run an application, and send the JSON output to the appropriate reporting mechanism.
+1. **Leveraging existing schedulers.** If the organization already uses some form of management agent or CI/CD pipeline to schedule jobs, then the organization can simply use `dsc` as part of that job. However, the organization must then take on the responsibility of the LCM in order to implement the document delivery, scheduling, reporting and enforcement functionality.
+1. **Strong JSON Schema contract.** Microsoft DSC gives tools a consistent way to discover and validate resource behavior through JSON Schema.
+
+Also, the following table summarizes the responsibilities of the LCM and how they are handled in Microsoft DSC.
 
 | The LCM's job                          | In Microsoft DSC                                                                                                          |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -107,8 +110,8 @@ The documentation defines DSC as a foundational platform for state management, p
 These tools serve distinct operational requirements:
 
 - [WinGet Configuration][05] – A one-time machine setup tool using `winget configure` but without persistent monitoring.
-- [Azure Machine Configuration][06] - Azure Machine Configuration is a fully managed service from Microsoft to audit and configure Arc-enabled servers and Azure VMs. This is the recommended migration path for Azure Automation users.
-- Custom Pipelines or Scheduled Tasks – Users can currently implement these using the stable release, though they must independently develop the reporting and delivery mechanisms.
+- [Azure Machine Configuration][06] - Azure Machine Configuration is a fully managed service from Microsoft to audit and configure Arc-enabled servers and Azure VMs. This is the recommended migration path for Azure Automation users. However, Microsoft DSC is not implemented in Azure Machine Configuration and still uses PowerShell DSC underneath
+- Custom Pipelines or Scheduled Tasks – Users can currently implement these using the stable release, though they must independently develop the reporting and delivery mechanisms
 
 For basic documents that do not feature nested resources, executing a [DSC test][26] yields a JSON response sufficient for identifying resources experiencing drift:
 
@@ -185,11 +188,11 @@ It is important to understand the differences between the current PowerShell DSC
 
 The [OpenDSC architecture docs][32] go into more detail, but here are a few other features worth knowing about:
 
-- The LCM application runs on both macOS and Linux.
-- Configuration states can be either published or draft.
-- Personal access tokens can be created in the OpenDSC web UI for automation purposes and TLS certificates can be configured for LCM nodes.
-- Access can be restricted on a per parameter or per configuration basis.
-- While SQLite was used in the previous versions of OpenDSC, in the current version of OpenDSC it is possible to use SQL Server and PostgreSQL as well.
+- The LCM application runs on both macOS and Linux
+- Configuration states can be either published or draft
+- Personal access tokens can be created in the OpenDSC web UI for automation purposes and TLS certificates can be configured for LCM nodes
+- Access can be restricted on a per parameter or per configuration basis
+- While SQLite was used in the previous versions of OpenDSC, in the current version of OpenDSC it is possible to use SQL Server and PostgreSQL as well
 
 ## Moving the pull server to Azure Container Apps
 
@@ -197,10 +200,17 @@ The pull server is implemented as an ASP.NET Core application running as a Linux
 
 The comparison of a standard pull server with a pull server running on Azure Container Apps is shown in the table below.
 
-- For updating the pull server, modify the ASP.NET Core application and rebuild the Docker image.
-- Only one instance of the application is running in the system.
-- Logs are written to Log Analytics.
-- The SQLite database for configurations is stored on Azure Files.
+| Chore                | Standard pull server                                  | OpenDSC on Azure Container Apps                               |
+|----------------------|-------------------------------------------------------|---------------------------------------------------------------|
+| The server           | A Windows Server with IIS and the `DSC-Service` role  | A Linux container. Azure runs the host                        |
+| TLS                  | You request, bind and renew the certificate           | The ingress of Container Apps terminates TLS                  |
+| Database             | MDB/ESENT up to 500 nodes, SQL Server up to 3,500     | SQLite, stored on Azure Files                                 |
+| Configurations       | Compiled MOF files, checksum files and zipped modules | Uploaded through the web UI or the API, as draft or published |
+| Updates and patching | You patch Windows and IIS                             | You change the ASP.NET Core application and rebuild the image |
+| Monitoring           | You set it up yourself                                | Logs are written to Log Analytics                             |
+| Instances            | One for every Windows Server you build                | One replica                                                   |
+
+Two rows deserve a closer look. Updating the pull server is no longer a patch night on a Windows Server. You change the ASP.NET Core application, rebuild the Docker image and Container Apps rolls out the new revision. The single replica is a deliberate choice. SQLite on a file share supports only one writer, so the lab keeps exactly one instance running. If you need more, switch the database to SQL Server or PostgreSQL first.
 
 A virtual machine is used to maintain the state of the LCM node. Now, download the [lab files][14] to a directory of your choice and open PowerShell in that directory. The files `registry.dsc.config.yaml` and `azure/main.bicep` are located in that directory.
 
@@ -210,13 +220,13 @@ The final architecture of this lab is shown in Figure 2. It consists of two [Azu
 
 ![Figure 2: The OpenDSC pull server on Azure Container Apps with a Windows node](images/opendsc-azure-architecture.png)
 
-The prererequisites for this lab:
+The prerequisites for this lab:
 
-- Azure account with sufficient permissions to create the resources.
-- PowerShell 7 with `Az` module, connected to Azure using `Connect-AzAccount`.
-- Bicep CLI in the PATH.
-- Git.
-- Docker Desktop with Linux containers enabled.
+- Azure account with sufficient permissions to create the resources
+- PowerShell 7 with `Az` module, connected to Azure using `Connect-AzAccount`
+- Bicep CLI in the PATH
+- Git
+- Docker Desktop with Linux containers enabled
 
 > [!NOTE]
 > Create a new resource group for this lab and delete it after you are finished to avoid costs on Azure.
@@ -239,14 +249,14 @@ git -C ./opendsc checkout --detach beb35b352d4a7350de6745e5d1d09699ecdf2d3a
  > [!TIP]
  > If you want to use a [newer version of OpenDSC][39], then the modifications of the server forwarding must be incorporated into the new version before you can use it in this lab.
 
-The registry.bicep template creates the container registry and the user assigned managed identity with the 'AcrPull' permissions. The following properties must be set on the template:
+The `registry.bicep` template creates the container registry and the user assigned managed identity with the `AcrPull` permissions. The following properties must be set on the template:
 
 ```bicep
 azureADAuthenticationAsArmPolicyStatus: 'enabled'
 roleAssignmentMode: 'LegacyRegistryPermissions'
 ```
 
-The `enabled` status for ARM authentication allows managed identities to access images from the registry. This is [required for Container Apps][40]. The 'LegacyRegistryPermissions' is required to get the 'AcrPull' permissions working properly for retrieving images. Check these settings before you start to build the Docker image.
+The `enabled` status for ARM authentication allows managed identities to access images from the registry. This is [required for Container Apps][40]. The `LegacyRegistryPermissions` is required to get the `AcrPull` permissions working properly for retrieving images. Check these settings before you start to build the Docker image.
 
 Run the following PowerShell commands to deploy the registry. This will create the resource group and run the Bicep template.
 
