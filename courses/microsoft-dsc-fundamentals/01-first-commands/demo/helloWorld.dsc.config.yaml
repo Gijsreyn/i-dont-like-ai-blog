@@ -1,0 +1,8 @@
+# The first configuration document of the course: hello world.
+# It hands the text "Hello World" to the resource Microsoft.DSC.Debug/Echo, which gives it back.
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - name: Hello World
+    type: Microsoft.DSC.Debug/Echo
+    properties:
+      output: Hello World
