@@ -1,0 +1,3 @@
+# The properties that say which instance of Microsoft.Windows/Registry is meant: one value of one key.
+keyPath: HKLM\Software\Microsoft\Windows NT\CurrentVersion
+valueName: SystemRoot

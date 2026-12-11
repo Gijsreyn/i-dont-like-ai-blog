@@ -1,0 +1,51 @@
+$schema: https://aka.ms/dsc/schemas/vNext/bundled/configResource/configResource.json
+manifest:
+  type: TailspinToys/TSToySettings
+  version: 1.0.0
+  description: Configures how TSToy checks for updates for the current user.
+  author: TailspinToys
+  tags: [tstoy, windows]
+  operations: [get, set, test]
+parameters:
+  updateAutomatically:
+    type: bool
+    defaultValue: true
+  updateFrequency:
+    type: string
+    allowedValues: [daily, weekly, monthly]
+    defaultValue: daily
+resources:
+  - name: Update automatically
+    type: Microsoft.Windows/Registry
+    properties:
+      keyPath: HKCU\Software\TailspinToys\TSToy
+      valueName: UpdateAutomatically
+      valueData:
+        DWord: "[if(parameters('updateAutomatically'), 1, 0)]"
+  - name: Update frequency
+    type: Microsoft.Windows/Registry
+    properties:
+      keyPath: HKCU\Software\TailspinToys\TSToy
+      valueName: UpdateFrequency
+      valueData:
+        String: "[parameters('updateFrequency')]"
+  - name: Update channel
+    type: Microsoft.Windows/Registry
+    properties:
+      keyPath: HKCU\Software\TailspinToys\TSToy
+      valueName: Channel
+      valueData:
+        String: stable
+outputs:
+  updateAutomatically:
+    type: bool
+    value: >-
+      [equals(tryGet(coalesce(tryGet(
+        reference(resourceId('Microsoft.Windows/Registry', 'Update automatically')),
+        'valueData'), createObject()), 'DWord'), 1)]
+  updateFrequency:
+    type: string
+    value: >-
+      [coalesce(tryGet(coalesce(tryGet(
+        reference(resourceId('Microsoft.Windows/Registry', 'Update frequency')),
+        'valueData'), createObject()), 'String'), '')]

@@ -1,0 +1,10 @@
+# A configuration document with two instances: the two resources the lesson calls by hand first.
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - name: Operating system
+    type: Microsoft/OSInfo
+  - name: System root
+    type: Microsoft.Windows/Registry
+    properties:
+      keyPath: HKLM\Software\Microsoft\Windows NT\CurrentVersion
+      valueName: SystemRoot
