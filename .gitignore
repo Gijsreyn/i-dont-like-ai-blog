@@ -17,3 +17,6 @@ Thumbs.db
 
 # The plan of ./cover.ps1 -Adopt: made once, to give the posts from before the house style their cover
 /brand/adopt.csv
+
+# Working files next to a post, such as an earlier draft or notes. Only index.md is the post
+/posts/**/*.markdown

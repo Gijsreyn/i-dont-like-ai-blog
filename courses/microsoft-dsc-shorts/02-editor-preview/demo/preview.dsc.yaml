@@ -1,0 +1,6 @@
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - name: Preview greeting
+    type: Microsoft.Windows/EnviromentVariable
+    properties:
+      name: DSC_PREVIEW
