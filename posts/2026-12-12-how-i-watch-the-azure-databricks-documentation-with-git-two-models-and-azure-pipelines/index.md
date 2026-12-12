@@ -120,7 +120,7 @@ All Databricks related stuff is put into one settings file and three prompts spe
 
 The actual deliverable is the newsletter but the website serves as an archive and displays the latest issue on a dedicated page. The content updates are displayed in a scrollable iframe automatically so users don't have to interact with anything. When moving your mouse cursor over the iframe scrolling will stop. There's also a pause button.
 
-![The changes of an issue scrolling by themselves on the watch page, with a button per topic above them][07]
+![Figure 4: The changes of an issue scrolling by themselves on the watch page][07]
 
 There's also a button per topic above the table. By selecting e.g. "Governance" only these topics' changes remain visible. This feature is obviously beyond scope of an email and therefore unique to the website.
 
