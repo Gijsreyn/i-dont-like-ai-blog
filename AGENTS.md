@@ -214,6 +214,7 @@ workflow `Lint` does that for every pull request, with a job for each linter.
 ```powershell
 ./lint.ps1            # every linter
 ./lint.ps1 links      # one of them
+./lint.ps1 -Changed   # only the files that differ from main, as in a pull request
 ./lint.ps1 -Offline   # without the internet: a linter that has -Offline skips what needs it
 ./lint.ps1 -List      # their names
 ```
@@ -230,6 +231,13 @@ workflow `Lint` does that for every pull request, with a job for each linter.
 - **It returns findings and shows nothing itself.** A finding is an object with `Severity` (`error` or
   `warning`), `File`, `Line`, `Column` and `Message`. `./lint.ps1` shows them as lines, and in a workflow also
   on the lines of the pull request and in the summary of the run. The help of `./lint.ps1` has the details.
+- **A pull request is checked on its own files.** The workflow passes `-Changed`: the linters look at the
+  files that the pull request adds or changes, so what was wrong before stays out of it. Here `-Changed` also
+  takes what is not committed yet, and the new files. `-Base` names the branch to compare with, `main` by
+  default. A link in another file to a file that the pull request removes or renames is not seen that way:
+  `./lint.ps1` without `-Changed`, or the workflow `Lint` started by hand, looks at everything.
+- **A linter may take `-Path`**, the files to look at, and gets them with `-Changed`. A linter without it looks
+  at everything, and only its findings in those files are shown.
 - **An error fails, a warning does not.** The job `All linters` of the workflow is the one check to require
   for the branch `main`, whatever the linters are called.
 - **A linter brings its own tool.** `links` downloads mlc once, the version that is named in its script, and

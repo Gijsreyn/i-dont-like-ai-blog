@@ -395,8 +395,7 @@ The pull request calls itself a first implementation, and it says what it leaves
 
 - No `export`, `delete`, `resolve` or `invoke`, and no what-if. You saw the error above.
 - No rollback. Like any configuration, when the third resource fails, the first two stay applied.
-- No results of the resources inside. Through the front door you get the outputs, and that's it. Use the back
-  door, running the file as a configuration, or tracing, to look inside.
+- No results of the resources inside. Through the front door you get the outputs, and that's it. Use the bac door, running the file as a configuration, or tracing, to look inside.
 
 Some of these may come later, and I'll keep an eye on the [releases][12].
 
@@ -407,10 +406,8 @@ Use a configuration resource when the same group of resources shows up in more t
 - **One place to change.** Fix the setting once, and every document that uses the resource follows.
 - **A version.** Callers can ask for the version they tested with, and you can rework the inside without breaking
   them, as long as the inputs and outputs stay the same.
-- **Mistakes early.** Wrong types, unknown properties and broken constraints stop the run before anything changes
-  on the machine.
-- **Shorter documents.** A caller reads `TailspinToys/TSToySettings` with two properties instead of three registry
-  resources and their expressions.
+- **Mistakes early.** Wrong types, unknown properties and broken constraints stop the run before anything changes on the machine.
+- **Shorter documents.** A caller reads `TailspinToys/TSToySettings` with two properties instead of three registry resources and their expressions.
 - **A clean boundary.** Callers depend on the outputs, not on how you built the inside.
 
 Leave it alone for a configuration you only run in one place. Leave it alone when you need what-if, export or

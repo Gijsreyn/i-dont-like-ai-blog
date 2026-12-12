@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh search *)",
+      "PowerShell(./lint.ps1 links -Changed -Offline 2>&1)",
+      "PowerShell(./lint.ps1 links -Changed -Offline 2>$null | Out-String -Width 200; './lint.ps1 links -Offline \\(tail\\):'; ./lint.ps1 links -Offline 2>$null | Select-Object -Last 3 | Out-String -Width 200)"
+    ]
+  }
+}

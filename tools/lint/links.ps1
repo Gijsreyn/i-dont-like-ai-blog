@@ -11,7 +11,8 @@
 
     It is given the Markdown and HTML files that git knows or would know, by name. What git ignores is left out
     that way, such as the Ghost site on this machine, which has more files than mlc gets through when it is
-    pointed at the folder. So this needs git.
+    pointed at the folder. So this needs git. With -Path it is given only those of them that are named there:
+    ./lint.ps1 -Changed names the files that a pull request adds or changes.
 
     What mlc leaves alone of what is in those files is in .mlc.toml, in the root of the repository: the addresses
     that never answer a program, and the time between two requests to one site.
@@ -35,12 +36,21 @@
     ./lint.ps1 links -Offline
 
     Only the links to files and pictures of the repository, without the internet. That takes a second.
+
+.EXAMPLE
+    ./lint.ps1 links -Changed
+
+    Only the Markdown and HTML files that differ from the branch main.
 #>
 [CmdletBinding()]
 [OutputType([pscustomobject])]
 param(
     # Leave the addresses on the internet alone and only check the links to files.
-    [switch] $Offline
+    [switch] $Offline,
+
+    # Only these files, from the root of the repository. A file that is not Markdown or HTML is left out. Without
+    # it, every Markdown and HTML file of the repository.
+    [string[]] $Path
 )
 
 Set-StrictMode -Version Latest
@@ -118,6 +128,10 @@ try {
         throw 'git could not say which files there are. Is this the repository?'
     }
     $files = @($known | Sort-Object -Unique | Where-Object -FilterScript { Test-Path -LiteralPath $_ -PathType Leaf })
+    if ($PSBoundParameters.ContainsKey('Path')) {
+        $named = @($Path | Where-Object -FilterScript { $_ } | ForEach-Object -Process { $_.Replace('\', '/') -replace '^\./' })
+        $files = @($files | Where-Object -FilterScript { $_ -in $named })
+    }
 
     # mlc takes the names with commas between them, so a name with a comma in it cannot be given.
     foreach ($file in $files | Where-Object -FilterScript { $_.Contains(',') }) {
@@ -236,8 +250,9 @@ foreach ($issue in $issues) {
         $issue.message = 'A path on the site that no page, post or tag here has the slug of'
     }
 
-    # mlc names a file in full when it was given by name: from the root of the repository is what is shown.
-    $file = "$($issue.source)"
+    # mlc names a file in full when it was given by name: from the root of the repository is what is shown. On
+    # Windows the full name starts with \\?\, which is taken off first, or it is not below the root.
+    $file = "$($issue.source)" -replace '^\\\\\?\\(?=[A-Za-z]:)', ''
     if ([System.IO.Path]::IsPathRooted($file)) {
         $file = [System.IO.Path]::GetRelativePath($root, $file)
     }

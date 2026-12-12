@@ -1,10 +1,11 @@
 ---
 title: "The Local Configuration Manager is coming home for Christmas"
-status: draft
+status: published
 tags: ["Microsoft Desired State Configuration v3", "Azure"]
 custom_excerpt: "OpenDSC brings back the Local Configuration Manager."
 feature_image: images/cover.jpg
 feature_image_alt: ''
+featured: true
 ---
 
 This Christmas, Microsoft Desired State Configuration (DSC) may not be the best solution for you. There is a small risk that the pull server certificates could expire between Christmas and New Year's. The person who set up the pull server initially left the organization two years ago, and now it's your on-call time to fix it.
