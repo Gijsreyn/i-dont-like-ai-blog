@@ -1,6 +1,6 @@
 ---
 title: "The Local Configuration Manager is coming home for Christmas"
-status: draft
+status: published
 tags: ["Microsoft Desired State Configuration v3", "Azure"]
 custom_excerpt: "OpenDSC brings back the Local Configuration Manager."
 feature_image: images/cover.jpg

@@ -28,7 +28,7 @@ Reading through 6,000 pages every week to spot the ten changes that matter is no
 
 Two simple reasons.
 
-First reason is [AzureWatcher](https://azurewatcher.com) which is a newsletter providing similar functionality for the Azure documentation: once a week you receive a table per area showing what has changed and a link to the page. I've been reading it for some time and I was always thinking I'd like to have something similar for Databricks.
+First reason is [AzureWatcher][01] which is a newsletter providing similar functionality for the Azure documentation: once a week you receive a table per area showing what has changed and a link to the page. I've been reading it for some time and I was always thinking I'd like to have something similar for Databricks.
 
 The second one is work. There have been some surprises lately. Not big ones but we were surprised by them. And the news was available in the docs for days or weeks prior to us finding it. Databricks has plenty of ways to communicate and we subscribe to all of them. But it still happened. So the conclusion is that the issue is not availability of information but that the relevant information is lost among many irrelevant pieces.
 
@@ -56,7 +56,7 @@ All this is done using some simple PowerShell scripts within Azure pipelines. No
 
 First comes collection which is executed nightly:
 
-![The pipeline collect.yml runs every night, reads Microsoft Learn, RSS feeds and GitHub releases and saves all changes to the branch "data" (images/architecture-collect.png)](images/architecture-collect.png)
+![Figure 1: The pipeline collect.yml runs every night, reads Microsoft Learn, RSS feeds and GitHub releases][02]
 
 There is no public repository for Azure Databricks documentation so the process needs to download the content. This is made easier by:
 
@@ -69,7 +69,7 @@ In parallel it also gets information from RSS feeds and releases of eight github
 
 Every week this data is transformed into an issue.
 
-![The pipeline issue.yml runs every sunday morning doing two steps with manual intervention in between. First step creates a draft based on comparing the snapshots, two models do triage and summarization, ghost draft is created waiting for approval and finally published and tagged with the snapshots (images/architecture-issue.png)](images/architecture-issue.png)
+![Figure 2: Pipeline that created a draft based on comparing the snapshots + Ghost draft][03]
 
 Pipeline `issue.yml` executes every sunday morning with two phases separated by a manual step.
 
@@ -92,7 +92,7 @@ Two models is a trade-off decision. Triage is processing all changed pages so th
 
 Now the interesting part – the models and how the pipelines can access them.
 
-![The pipeline infra.yml deploys a Bicep file and gives its own workload identity the role to call the models in Microsoft Foundry](images/architecture-infra.png)
+![Figure 3: Infrastructure deployment with Azure Bicep][04]
 
 The two models are deployed as part of a single Microsoft Foundry resource. There is another pipeline (`infra.yml`) that deploys the resource (from a bicep file) when the file is changed.
 
@@ -112,7 +112,7 @@ A pipeline doesn't really do much. Every action invokes a script which is also e
 | `Send-Issue.ps1` | Publishes the draft, sends the email, and tags the snapshot | `issue.yml` |
 | `Deploy-Infrastructure.ps1` | Deploys the Bicep file and assigns the role | `infra.yml` |
 
-These scripts rely on a single small PowerShell module containing most of the logic. For the Ghost integration it relies on my [Ghost module](https://www.powershellgallery.com/packages/Ghost) described in [this previous post](/how-to-manage-a-ghost-site-with-powershell/).
+These scripts rely on a single small PowerShell module containing most of the logic. For the Ghost integration it relies on my [Ghost module][05] described in [this previous post][06].
 
 All Databricks related stuff is put into one settings file and three prompts specifying what documentation set, what feeds, what repositories and what areas should be processed. There is even a watcher for another documentation set on Microsoft Learn which is just a duplicate of this directory.
 
@@ -120,7 +120,7 @@ All Databricks related stuff is put into one settings file and three prompts spe
 
 The actual deliverable is the newsletter but the website serves as an archive and displays the latest issue on a dedicated page. The content updates are displayed in a scrollable iframe automatically so users don't have to interact with anything. When moving your mouse cursor over the iframe scrolling will stop. There's also a pause button.
 
-![The changes of an issue scrolling by themselves on the watch page, with a button per topic above them](images/watch-page.gif)
+![The changes of an issue scrolling by themselves on the watch page, with a button per topic above them][07]
 
 There's also a button per topic above the table. By selecting e.g. "Governance" only these topics' changes remain visible. This feature is obviously beyond scope of an email and therefore unique to the website.
 
@@ -147,3 +147,12 @@ Thus currently the watcher is in a grace period of two weeks during which it wat
 - **Monitoring costs and run times** in order to avoid unpleasant surprises later on.
 
 Once the grace period expires and the issues are ready for signature by me then registration will open via the Newsletters page on this site.
+
+<!-- Link reference definitions -->
+[01]: https://azurewatcher.com
+[02]: images/architecture-collect.png
+[03]: images/architecture-issue.png
+[04]: images/architecture-infra.png
+[05]: https://www.powershellgallery.com/packages/Ghost
+[06]: /how-to-manage-a-ghost-site-with-powershell/
+[07]: images/watch-page.gif
