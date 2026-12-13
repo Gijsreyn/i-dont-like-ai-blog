@@ -1,6 +1,6 @@
 ---
 title: "How I watch the Azure Databricks documentation with git, two models and Azure Pipelines"
-status: draft
+status: published
 tags: ["Databricks", "Azure DevOps", "AI"]
 custom_excerpt: "A newsletter for the Azure Databricks documentation every week."
 feature_image: images/cover.jpg
@@ -104,13 +104,13 @@ All the functionality is implemented by a few common scripts below the three pip
 
 A pipeline doesn't really do much. Every action invokes a script which is also executed locally for testing purposes.
 
-| Script | What it does | Called by |
+| Script                      | What it does                                                | Called by     |
 | --------------------------- | ----------------------------------------------------------- | ------------- |
-| `Invoke-Collect.ps1` | Fetches the pages, the feeds and the releases, and commits | `collect.yml` |
-| `New-Issue.ps1` | Compares, calls the models, and writes the issue | `issue.yml` |
-| `Publish-IssueDraft.ps1` | Creates the draft post in Ghost | `issue.yml` |
-| `Send-Issue.ps1` | Publishes the draft, sends the email, and tags the snapshot | `issue.yml` |
-| `Deploy-Infrastructure.ps1` | Deploys the Bicep file and assigns the role | `infra.yml` |
+| `Invoke-Collect.ps1`        | Fetches the pages, the feeds and the releases, and commits  | `collect.yml` |
+| `New-Issue.ps1`             | Compares, calls the models, and writes the issue            | `issue.yml`   |
+| `Publish-IssueDraft.ps1`    | Creates the draft post in Ghost                             | `issue.yml`   |
+| `Send-Issue.ps1`            | Publishes the draft, sends the email, and tags the snapshot | `issue.yml`   |
+| `Deploy-Infrastructure.ps1` | Deploys the Bicep file and assigns the role                 | `infra.yml`   |
 
 These scripts rely on a single small PowerShell module containing most of the logic. For the Ghost integration it relies on my [Ghost module][05] described in [this previous post][06].
 
