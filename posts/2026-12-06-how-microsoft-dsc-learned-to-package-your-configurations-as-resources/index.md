@@ -49,10 +49,10 @@ You pass parameters into it and receive data back out to the invoking applicatio
 
 The [Documentation Explaining Resource Kinds][09] describes this in DSC terminology:
 
-- DSC finds and manages it identically to other resources based on its version
-- The input values provided by the user are mapped into those specified in the document
-- The outputs from the document are treated as public state of the resource
-- The user does not receive any of the outputs from resources executed within or any errors that occurred during execution
+- DSC finds and manages it identically to other resources based on its version.
+- The input values provided by the user are mapped into those specified in the document.
+- The outputs from the document are treated as public state of the resource.
+- The user does not receive any of the outputs from resources executed within or any errors that occurred during execution.
 
 When listing configuration resources, DSC will display it with its resource kind as `configResource` along with all of the ones you're used to seeing: `resource`, `adapter`, `group`, `importer`, and `exporter`.
 
@@ -373,21 +373,11 @@ When a resource inside fails, the configuration resource fails along with it. Fi
 
 A few more rules keep the box sealed. You won't see most of them until you need them, but they're worth knowing.
 
-- **What happens inside, stays inside.** The parameters, variables, functions, references and outputs inside a
-  configuration resource don't leak out to the caller. The caller's expressions are evaluated once, in the
-  caller's document, before the values go in. A string that only looks like an expression isn't evaluated a
-  second time.
-- **It has its own home folder.** `DSC_CONFIG_ROOT` points at the folder of the configuration resource while it
-  runs, so a relative path inside it works, wherever the caller's document lives. The environment of the caller
-  doesn't change.
-- **No mirrors facing mirrors.** A configuration resource may use another configuration resource, but it may not
-  end up using itself. DSC keeps a list of the configuration resources it is inside of, and stops when a name
-  comes back on that list. That includes a loop through a group that runs in another process.
-- **Secrets stay wrapped.** Secure values go to the resources inside intact, and stay out of the trace. Inside a
-  configuration resource, you can't run a function on a secure value or read what is in it. An output may not
-  hold a secure value.
-- **No extra rights.** Nesting doesn't elevate anything. The security requirements of the resources inside are
-  checked as usual.
+- **What happens inside, stays inside.** The parameters, variables, functions, references and outputs inside a configuration resource don't leak out to the caller. The caller's expressions are evaluated once, in the caller's document, before the values go in. A string that only looks like an expression isn't evaluated a second time.
+- **It has its own home folder.** `DSC_CONFIG_ROOT` points at the folder of the configuration resource while it runs, so a relative path inside it works, wherever the caller's document lives. The environment of the caller doesn't change.
+- **No mirrors facing mirrors.** A configuration resource may use another configuration resource, but it may not end up using itself. DSC keeps a list of the configuration resources it is inside of, and stops when a name comes back on that list. That includes a loop through a group that runs in another process.
+- **Secrets stay wrapped.** Secure values go to the resources inside intact, and stay out of the trace. Inside a configuration resource, you can't run a function on a secure value or read what is in it. An output may not hold a secure value.
+- **No extra rights.** Nesting doesn't elevate anything. The security requirements of the resources inside are checked as usual.
 
 ## What it doesn't do yet
 
@@ -395,8 +385,7 @@ The pull request calls itself a first implementation, and it says what it leaves
 
 - No `export`, `delete`, `resolve` or `invoke`, and no what-if. You saw the error above.
 - No rollback. Like any configuration, when the third resource fails, the first two stay applied.
-- No results of the resources inside. Through the front door you get the outputs, and that's it. Use the back
-  door, running the file as a configuration, or tracing, to look inside.
+- No results of the resources inside. Through the front door you get the outputs, and that's it. Use the back door, running the file as a configuration, or tracing, to look inside.
 
 Some of these may come later, and I'll keep an eye on the [releases][12].
 
@@ -405,12 +394,9 @@ Some of these may come later, and I'll keep an eye on the [releases][12].
 Use a configuration resource when the same group of resources shows up in more than one document. You get:
 
 - **One place to change.** Fix the setting once, and every document that uses the resource follows.
-- **A version.** Callers can ask for the version they tested with, and you can rework the inside without breaking
-  them, as long as the inputs and outputs stay the same.
-- **Mistakes early.** Wrong types, unknown properties and broken constraints stop the run before anything changes
-  on the machine.
-- **Shorter documents.** A caller reads `TailspinToys/TSToySettings` with two properties instead of three registry
-  resources and their expressions.
+- **A version.** Callers can ask for the version they tested with, and you can rework the inside without breaking them, as long as the inputs and outputs stay the same.
+- **Mistakes early.** Wrong types, unknown properties and broken constraints stop the run before anything changes on the machine.
+- **Shorter documents.** A caller reads `TailspinToys/TSToySettings` with two properties instead of three registry resources and their expressions.
 - **A clean boundary.** Callers depend on the outputs, not on how you built the inside.
 
 Leave it alone for a configuration you only run in one place. Leave it alone when you need what-if, export or
