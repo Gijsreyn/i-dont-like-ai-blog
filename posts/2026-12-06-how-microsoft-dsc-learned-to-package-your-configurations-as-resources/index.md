@@ -1,6 +1,6 @@
 ---
 title: "How Microsoft DSC learned to package your configurations as resources"
-status: draft
+status: published
 tags: ["Microsoft Desired State Configuration v3"]
 custom_excerpt: "Microsoft DSC can now package a configuration document as a resource. Write it once, then use it by name."
 feature_image: images/cover.jpg
