@@ -1,6 +1,6 @@
 ---
 title: "How to replace your Databricks Git proxy cluster with Serverless Private Git"
-status: draft            # published puts the post on the site
+status: published
 tags: ["Databricks", "Azure"]
 custom_excerpt: "Connect Git folders to a private Git server over Private Link and switch off the proxy cluster."
 featured: true
