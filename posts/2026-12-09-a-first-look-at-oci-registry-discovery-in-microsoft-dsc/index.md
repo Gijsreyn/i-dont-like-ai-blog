@@ -1,17 +1,17 @@
 ---
 title: "A first look at OCI registry discovery in Microsoft DSC"
-status: draft            # published puts the post on the site
+status: published            # published puts the post on the site
 tags: ["Microsoft Desired State Configuration v3", "Azure"]
-custom_excerpt: "Discover OCI resources in Microsoft DSC without installing them," 
+custom_excerpt: "Discover OCI resources in Microsoft DSC without installing them." 
 # featured: true
 feature_image: images/cover.jpg
 ---
 
-If you want to know what DSC resources are available, Microsoft DSC has historically had just one honest answer: those which are installed (present) on the system. The [PowerShell Gallery][01] capability to get modules from the internet was implemented via PowerShell DSC. There is no gallery of Microsoft DSC v3 resources, and hence before this change there was no way to ask about other sources.
+If you want to know what DSC resources are available, Microsoft DSC has historically had just one honest answer: those which are installed (present) on the system. The [PowerShell Gallery][01] capability to get modules from the internet was implemented via PowerShell DSC. There is no gallery of Microsoft DSC resources, and hence before this change there was no way to ask about other sources.
 
 The first part of that is now altered by a combined pull request. With the addition of OCI registry discovery and `RegistryList` resource in [PR #1828][02] it is now possible for `dsc` to discover resources in OCI container registries (like Azure Container Registry) that are available but not installed. This is the same OCI mechanism that is used by Bicep extensions as described in my blog post [how to publish private Bicep extensions to OCI registries][03].
 
-There are two things to note before we go further. Discovery was released as a pre-release version ([v3.4.0-preview.5 of 2026-12-08][04]) and not in the latest stable version ([v3.3.0 of 2026-09-17][05]). Also, it wasn't just that. In the eight days since that release, four additional pull requests have been merged into `main`. The resource has been renamed and gained an additional parameter; DSC has gained a default registry, and the second half of the story (installing what you discovered) has also been merged. All of these changes are not yet released. I have built `main` as it was on 17 December 2026 (commit `e20fc733` which refers to itself as `3.4.0-preview.6`) to test it out so anything beyond preview.5 may still be subject to change.
+There are two things to note before we go further. Discovery was released as a pre-release version ([v3.4.0-preview.5 of 2026-12-08][04]) and not in the latest stable version ([v3.3.0 of 2026-09-17][05]). Also, it wasn't just that. In the eight days since that release, four additional pull requests have been merged into `main`. The resource has been renamed and gained an additional parameter; DSC has gained a default registry, and the second half of the story (installing what you discovered) has also been merged. All of these changes are not yet released. I have built `main` as it was on 17 December 2026 to test it out so anything beyond preview.5 may still be subject to change.
 
 Install will be covered in a separate post. This article will cover discovery:
 
@@ -20,11 +20,10 @@ Install will be covered in a separate post. This article will cover discovery:
 - Default registry and why it didn't give me any results.
 - What `dsc resource list` returns when a registry is configured.
 - Authentication for private registries without a token file.
-- Install which will be covered in the next post.
 
 ## The gallery DSC never had
 
-Microsoft DSC is a command-line tool that runs resources and then exits. For dsc to run resources, they have to be present on your machine, so the way to find resources is to find modules or manifests manually - there is no "Index" to search.
+Microsoft DSC is a command-line tool that runs resources and then exits. For `dsc` to run resources, they have to be present on your machine, so the way to find resources is to find modules or manifests manually - there is no "Index" to search.
 
 PR #1828 is about the finding part of the answer. It is not about adding a Gallery as a single host service but about telling `dsc` how to find from the OCI registries you have configured - this is what the packaging RFC is aiming at.
 
