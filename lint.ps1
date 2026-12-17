@@ -273,6 +273,9 @@ Write-Information -MessageData ''
 if ($errors) {
     throw "The linters found $errors to fix, see the lines that start with error above."
 }
+# The tool of a linter can end with an exit code of its own, also for what the linter then leaves out. A step of a
+# workflow ends with the last exit code there was, so without this the job fails while nothing is wrong.
+$global:LASTEXITCODE = 0
 Write-Information -MessageData 'The linters found nothing to fix.'
 
 # The findings decide, not the tool a linter ran last: mlc ends with 1 for a warning too, and a step of a workflow

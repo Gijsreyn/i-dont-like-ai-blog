@@ -1,0 +1,41 @@
+# The form behind the link "Report a mistake" under a newsletter on the site. The link fills in the title and the
+# field "digest": https://github.com/<owner>/<repository>/issues/new?template=newsletter-mistake.yml&title=...&digest=...
+# So the name of this file and the id "digest" stay as they are, or the link on the site changes with them.
+name: Mistake in a newsletter
+description: A summary that is wrong, a change that is missing, or a link that leads nowhere.
+title: "Mistake in a newsletter: "
+labels:
+  - newsletter
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling me. The summaries are written by AI, so a report like this is how they get better.
+
+        This issue is public. Please leave out anything private, such as the address the newsletter was sent to.
+  - type: input
+    id: digest
+    attributes:
+      label: Which issue of the newsletter?
+      description: Its title. The link on the site fills this in.
+      placeholder: "Databricks Watcher: week 50, 2026"
+    validations:
+      required: true
+  - type: input
+    id: item
+    attributes:
+      label: Which item?
+      description: The bold title of the item. Leave this empty when something is missing.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: What it says, and what it should say. A sentence is enough.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where can I read it?
+      description: A link to the page that has it right, if you know one.
+      placeholder: https://learn.microsoft.com/azure/databricks/
