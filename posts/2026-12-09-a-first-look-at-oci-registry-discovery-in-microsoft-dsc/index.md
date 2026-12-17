@@ -2,8 +2,8 @@
 title: "A first look at OCI registry discovery in Microsoft DSC"
 status: draft            # published puts the post on the site
 tags: ["Microsoft Desired State Configuration v3", "Azure"]
-custom_excerpt: "Microsoft DSC v3.4.0-preview.5 can list resources published in OCI registries like Azure Container Registry. A first look at discovery, the Registry resource and the new default registry, from the release and a build of main. Installing them is on main too, and gets its own post."       # shown in lists instead of the first words of the post
-# feature_image: images/cover.png
+custom_excerpt: "Discover OCI resources in Microsoft DSC without installing them,"       # shown in lists instead of the first words of the post
+feature_image: images/cover.png
 # featured: true
 feature_image: images/cover.jpg
 ---
