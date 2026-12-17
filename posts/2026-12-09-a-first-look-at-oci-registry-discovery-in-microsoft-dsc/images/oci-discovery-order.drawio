@@ -49,13 +49,13 @@
         <mxCell id="e-no" value="no: a version or an adapter&lt;br&gt;is not satisfied locally" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#ff00ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1" source="check" target="network">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="registry" value="OCI registry&lt;br&gt;such as Azure Container Registry" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#0c1020;strokeColor=#8892b0;fontSize=14;fontColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="registry" value="OCI registry&lt;br&gt;built-in &lt;b&gt;Microsoft&lt;/b&gt;, or your own" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#0c1020;strokeColor=#8892b0;fontSize=14;fontColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="1520" y="410" width="240" height="120" as="geometry" />
         </mxCell>
         <mxCell id="e-network-registry" value="unresolved&lt;br&gt;requests only" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#ff00ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1" source="network" target="registry">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="&lt;b&gt;dsc resource list&lt;/b&gt; is the exception. It still asks the network Discover extensions, after the local discovery,&lt;br&gt;so remote resources stay visible in the list, also when a local implementation is installed." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#5b86e5;fontSize=14;align=left;spacingLeft=16;fontColor=#ffffff;" vertex="1" parent="1">
+        <mxCell id="note" value="&lt;b&gt;dsc resource list&lt;/b&gt; is the exception. It still asks the network Discover extensions, after the local discovery,&lt;br&gt;so remote resources stay visible in the list. It reads metadata only and installs nothing." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#5b86e5;fontSize=14;align=left;spacingLeft=16;fontColor=#ffffff;" vertex="1" parent="1">
           <mxGeometry x="40" y="420" width="1000" height="100" as="geometry" />
         </mxCell>
       </root>
