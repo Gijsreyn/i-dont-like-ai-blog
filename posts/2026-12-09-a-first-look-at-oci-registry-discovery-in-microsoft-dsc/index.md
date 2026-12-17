@@ -2,8 +2,7 @@
 title: "A first look at OCI registry discovery in Microsoft DSC"
 status: draft            # published puts the post on the site
 tags: ["Microsoft Desired State Configuration v3", "Azure"]
-custom_excerpt: "Discover OCI resources in Microsoft DSC without installing them,"       # shown in lists instead of the first words of the post
-feature_image: images/cover.png
+custom_excerpt: "Discover OCI resources in Microsoft DSC without installing them," 
 # featured: true
 feature_image: images/cover.jpg
 ---
