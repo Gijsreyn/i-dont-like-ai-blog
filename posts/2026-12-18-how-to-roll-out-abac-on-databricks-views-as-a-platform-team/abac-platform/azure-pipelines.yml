@@ -1,0 +1,35 @@
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  catalog: dbw_abac_demo
+  warehouseId: <warehouse-id>
+
+steps:
+  - bash: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sudo sh
+    displayName: Install the Databricks CLI
+
+  - pwsh: |
+      Import-Module ./AbacPlatform.psm1
+      $sql = @{ Catalog = '$(catalog)'; WarehouseId = '$(warehouseId)' }
+      $review = '$(Build.Reason)' -eq 'PullRequest'
+
+      Sync-GovernedTag -Path ./tags -WhatIf:$review
+      if (-not $review) { Invoke-DatabricksSql -Path ./sql/functions.sql @sql }
+      Sync-AbacPolicy -Path ./policies -Catalog '$(catalog)' -WhatIf:$review
+
+      $untagged = @(Invoke-DatabricksSql -Path ./sql/untagged.sql @sql)
+      if ($untagged) {
+          $untagged | Format-Table | Out-String | Write-Host
+          throw "$($untagged.Count) column(s) look personal and have no tag."
+      }
+    displayName: Sync the guardrails
+    env:
+      DATABRICKS_HOST: https://<your-workspace>.azuredatabricks.net
+      DATABRICKS_AUTH_TYPE: azure-devops-oidc
+      DATABRICKS_CLIENT_ID: <application-id-of-the-service-principal>
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)

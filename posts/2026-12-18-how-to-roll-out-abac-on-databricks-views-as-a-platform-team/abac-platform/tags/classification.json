@@ -1,0 +1,5 @@
+{
+  "tag_key": "classification",
+  "description": "Whether a data steward has looked at this object",
+  "values": [{ "name": "unverified" }, { "name": "verified" }]
+}
