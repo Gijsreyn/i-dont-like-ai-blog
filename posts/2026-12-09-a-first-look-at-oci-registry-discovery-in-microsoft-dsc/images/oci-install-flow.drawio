@@ -1,0 +1,64 @@
+<mxfile host="drawio">
+  <diagram id="install" name="Install on first use">
+    <mxGraphModel background="#02030a" dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="background" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#02030a;strokeColor=#02030a;strokeWidth=4;locked=1;" vertex="1" parent="1">
+          <mxGeometry x="0" y="60" width="1640" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="h-cache" value="&lt;b&gt;Resource cache&lt;/b&gt;&lt;br&gt;of the current user" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#5b86e5;fontSize=15;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="80" y="90" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="h-dsc" value="&lt;b&gt;dsc&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#00d4ff;fontSize=15;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="500" y="90" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="h-ext" value="&lt;b&gt;OCI Installer extension&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#ff00ff;fontSize=15;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="920" y="90" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="h-reg" value="&lt;b&gt;OCI registry&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#8892b0;fontSize=15;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="90" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-cache" style="endArrow=none;dashed=1;html=1;strokeColor=#8892b0;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="200" y="150" as="sourcePoint" /><mxPoint x="200" y="750" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ll-dsc" style="endArrow=none;dashed=1;html=1;strokeColor=#8892b0;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="620" y="150" as="sourcePoint" /><mxPoint x="620" y="750" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ll-ext" style="endArrow=none;dashed=1;html=1;strokeColor=#8892b0;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1040" y="150" as="sourcePoint" /><mxPoint x="1040" y="750" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="ll-reg" style="endArrow=none;dashed=1;html=1;strokeColor=#8892b0;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1460" y="150" as="sourcePoint" /><mxPoint x="1460" y="750" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="active" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#ff00ff;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="200" width="20" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="1. &lt;b&gt;install&lt;/b&gt;: type, version and registry,&lt;br&gt;and the root of the cache (JSON-RPC)" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#00d4ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="620" y="220" as="sourcePoint" /><mxPoint x="1028" y="220" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. find the package, read its index,&lt;br&gt;pick the manifest for this OS and architecture" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#ff00ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1052" y="290" as="sourcePoint" /><mxPoint x="1460" y="290" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. resource manifest and implementation ZIP,&lt;br&gt;each by its digest" style="endArrow=open;dashed=1;html=1;strokeWidth=2;strokeColor=#8892b0;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1460" y="370" as="sourcePoint" /><mxPoint x="1052" y="370" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. check SHA-256 and size, unpack in staging,&lt;br&gt;refuse links, path traversal and manifests in the ZIP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#ff00ff;fontSize=14;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="420" width="370" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="5. publish the version folder, complete or not at all" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#ff00ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry x="0.45" relative="1" as="geometry"><mxPoint x="1028" y="540" as="sourcePoint" /><mxPoint x="200" y="540" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6. &lt;b&gt;manifestPath&lt;/b&gt;" style="endArrow=open;dashed=1;html=1;strokeWidth=2;strokeColor=#ff00ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="1028" y="620" as="sourcePoint" /><mxPoint x="620" y="620" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. check location, type, version and adapter,&lt;br&gt;then invoke the resource" style="endArrow=classic;html=1;strokeWidth=2;strokeColor=#00d4ff;fontSize=14;labelBackgroundColor=#02030a;fontColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="620" y="700" as="sourcePoint" /><mxPoint x="200" y="700" as="targetPoint" /></mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="The next run finds the version through &lt;b&gt;Microsoft.DSC.Cache/Discover&lt;/b&gt;, without the network.&lt;br&gt;&lt;b&gt;dsc resource list&lt;/b&gt;, a schema lookup and &lt;b&gt;--what-if&lt;/b&gt; never install." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0c1020;strokeColor=#5b86e5;fontSize=14;align=left;spacingLeft=16;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="80" y="780" width="1080" height="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
