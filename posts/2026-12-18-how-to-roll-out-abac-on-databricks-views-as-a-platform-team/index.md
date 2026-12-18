@@ -263,9 +263,9 @@ The tag `tags/sensitivity.JSON` defines what is sensitive for the business:
 
 These Three tags should be sufficient. Every additional tag means another question for the data steward to answer for each column. Also [tags are stored as plain text][37] so avoid putting sensitive information in the tag names or values.
 
-### the functions
+### The functions
 
-The tags define what a column is. How the values in the column are treated is defined by Three functions in `sql/functions.sql`:
+The tags define what a column is. How the values in the column are treated is defined by three functions in `sql/functions.sql`:
 
 ```sql
 CREATE SCHEMA if not exists governance comment 'functions for the abac policies. Owned by the platform team.';
