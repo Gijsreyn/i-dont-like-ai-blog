@@ -1,0 +1,6 @@
+# The desired state of one registry value, for dsc resource get, test, and set.
+# HKCU is the registry of the current user: it needs no administrator rights.
+keyPath: HKCU\DscLesson
+valueName: Greeting
+valueData:
+  String: Hello

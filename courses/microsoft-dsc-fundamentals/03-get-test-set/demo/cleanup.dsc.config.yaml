@@ -1,0 +1,8 @@
+# Removes what the lesson made: the key, and the value in it.
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - name: Greeting
+    type: Microsoft.Windows/Registry
+    properties:
+      keyPath: HKCU\DscLesson
+      _exist: false
