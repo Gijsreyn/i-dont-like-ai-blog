@@ -1,0 +1,12 @@
+{
+  "name": "quarantine_unverified",
+  "comment": "Only data stewards read what has not been classified yet",
+  "policy_type": "POLICY_TYPE_ROW_FILTER",
+  "for_securable_type": "TABLE",
+  "to_principals": ["account users"],
+  "except_principals": ["data-stewards"],
+  "when_condition": "has_tag_value('classification', 'unverified')",
+  "row_filter": {
+    "function_name": "{catalog}.governance.hide_every_row"
+  }
+}
