@@ -1,0 +1,15 @@
+{
+  "name": "mask_email",
+  "comment": "Show the first letter and the domain of an email address",
+  "policy_type": "POLICY_TYPE_COLUMN_MASK",
+  "for_securable_type": "TABLE",
+  "to_principals": ["account users"],
+  "except_principals": ["pii-readers"],
+  "match_columns": [
+    { "condition": "has_tag_value('pii', 'email')", "alias": "email" }
+  ],
+  "column_mask": {
+    "function_name": "{catalog}.governance.mask_email",
+    "on_column": "email"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "tag_key": "sensitivity",
+  "description": "How sensitive this column is for the business",
+  "values": [{ "name": "internal" }, { "name": "confidential" }]
+}

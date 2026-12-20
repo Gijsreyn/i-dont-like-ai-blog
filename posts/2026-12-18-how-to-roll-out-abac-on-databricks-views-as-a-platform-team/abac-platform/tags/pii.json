@@ -1,0 +1,5 @@
+{
+  "tag_key": "pii",
+  "description": "The kind of personal data in this column",
+  "values": [{ "name": "email" }, { "name": "phone" }]
+}
