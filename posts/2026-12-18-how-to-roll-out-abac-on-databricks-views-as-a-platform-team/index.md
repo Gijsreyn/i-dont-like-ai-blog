@@ -92,7 +92,7 @@ WHERE t.tag_name = 'pii' AND t.tag_value = 'email'
 ORDER BY t.table_name;
 ```
 
-In the example we are going to construct it gives the following view and table:
+For the example in this post, the query returns one row for the view and one for the table:
 
 | schema_name | table_name     | column_name | policy_name | sees_the_real_value |
 |-------------|----------------|-------------|-------------|---------------------|
@@ -113,18 +113,30 @@ Four things are missing from this result:
 The way to get “who did what and when” is through the audit log which contains information about [policies and tags][33], and about groups:
 
 ```sql
-SELECT event_time, action_name, user_identity.email AS changed_by, request_params FROM system.access.audit WHERE event_date >= current_date() - 30 AND action_name IN ('createEntityTagAssignment', 'deleteEntityTagAssignment', 'createPolicy', 'deletePolicy', 'addPrincipalsToGroup', 'removePrincipalsFromGroup') ORDER BY event_time DESC;
+SELECT event_time,
+       action_name,
+       user_identity.email AS changed_by,
+       request_params
+FROM   system.access.audit
+WHERE  event_date >= CURRENT_DATE() - 30
+       AND action_name IN ( 'createEntityTagAssignment',
+                            'deleteEntityTagAssignment',
+                            'createPolicy',
+                                               'deletePolicy',
+                            'addPrincipalsToGroup', 'removePrincipalsFromGroup'
+                          )
+ORDER  BY event_time DESC; 
 ```
 
 Note that this is not real-time. When I queried this half an hour later, it showed the changes on the group but not the policies I just created within these minutes.
 
-There is a tempting statement which does not give the expected result: `SHOW EFFECTIVE POLICIES ON TABLE sales.customer_value` returns all three policies including the quarantine even though the view is released. This shows potential policies, not if the tags are matching. Note that for a view you should still use `ON TABLE`.
+There is a nice but incorrect statement that will not produce the correct output: `SHOW EFFECTIVE POLICIES ON TABLE sales.customer_value` will show all three policies (including quarantine) although the view is released. This is showing possible policies and not whether the tags are matching. Remember that for a view you still use `ON TABLE`.
 
-This concludes the most important stuff if you don't develop your own platforms. There are two additional sections for you: [Two layers, two masks](#two-layers-two-masks) and [Starting with the views you already have](#starting-with-the-views-you-already-have).
+If you are not building the platform, then you can end here. The next two parts do not require the code: [Two layers, two masks](#two-layers-two-masks) about masking both a table and a view and [Starting with the views you already have](#starting-with-the-views-you-already-have) about migrating your existing views.
 
 ## Building it
 
-Requirements for doing this are having an Azure subscription, an Azure Databricks admin role, PowerShell 7 with the Az module, Bicep CLI, and Databricks CLI. And choose a region that supports [serverless compute][08].
+In this part, we build it from scratch (from an empty resource group) to the pipeline. Prerequisites are: An Azure subscription, an Azure Databricks admin role, PowerShell 7 with `Az` module, Bicep CLI, and Databricks CLI. Also pick a region that has support for [serverless compute][08].
 
 I ran everything up to the pipeline in a new workspace in North Europe using a warehouse with Databricks SQL 2026.48. For the tagging view column, you require [Databricks SQL 2026.47 or Databricks Runtime 19][34] or higher. If you don't have the workspace already, note that features are rolled out gradually, and for some workspaces (for example, compliance security profile) you may need to enable **ABAC on Views** from the [Previews page][04] by an admin.
 
@@ -187,7 +199,7 @@ module workspace 'br/public:avm/res/databricks/workspace:0.12.1' = {
 output workspaceUrl string = 'https://${workspace.outputs.workspaceUrl}'
 ```
 
-ABAC requires Unity Catalog, which means that the workspace catalog will be of type `UnityCatalog`. The clusters will hae [no public IP addresses][19] due to `disablePublicIp`. This value defaults to `false` in version 0.12.1 of the module if not specified. After deploying the resource and logging into the workspace, you can check its contents:
+ABAC requires Unity Catalog, which means that the workspace catalog will be of type `UnityCatalog`. The clusters will have [no public IP addresses][19] due to `disablePublicIp`. This value defaults to `false` in version 0.12.1 of the module if not specified. After deploying the resource and logging into the workspace, you can check its contents:
 
 ```powershell
 Connect-AzAccount
@@ -203,7 +215,7 @@ databricks catalogs list
 
 You should see a catalog with the name of the workspace (replacing hyphens with underscores). If you receive `No metastore assigned for the current workspace` then you can end here. I had this issue in West Europe where the deployment works fine, but the workspace doesn't have Unity Catalog. My manually created metastore in West Europe does not [attach new workspaces by itself][24]. It would require an account admin to attach the metastore, but that won't create the catalog. For demonstration purposes, it is simpler to choose a region where Databricks creates the metastore.
 
-Once you have the catalog, you can create a small SQL warehouse to execute your queries against. This will automatically terminate after ten minutes if no :
+Once you have the catalog, you can create a small SQL warehouse to execute your queries against. This will automatically terminate after ten minutes if not in use:
 
 ```powershell
 $catalog = 'dbw_abac_demo'
@@ -261,7 +273,7 @@ The tag `tags/sensitivity.JSON` defines what is sensitive for the business:
 }
 ```
 
-These Three tags should be sufficient. Every additional tag means another question for the data steward to answer for each column. Also [tags are stored as plain text][37] so avoid putting sensitive information in the tag names or values.
+These three tags should be sufficient. Every additional tag means another question for the data steward to answer for each column. Also [tags are stored as plain text][37] so avoid putting sensitive information in the tag names or values.
 
 ### The functions
 
@@ -311,7 +323,7 @@ Now using the tags and functions we have the policies to link them together. Fir
 
 Note that `for_securable_type` is set to `TABLE` which also covers views. Also note that `{catalog}` is not a Databricks thing. It will be replaced by the function below to allow the same policies to be used on different catalogs (production and development).
 
-Then there are two mask policies. One for masking all columns tagged with pii=email (`policies/mask_email.json`) :
+Then there are two mask policies. One for masking all columns tagged with pii=email (`policies/mask_email.json`):
 
 ```json
 {
@@ -469,7 +481,7 @@ ALTER SCHEMA sales SET TAGS ('classification' = 'unverified');
 GRANT USE SCHEMA ON SCHEMA sales TO `analysts`;
 ```
 
-Tables and views [get a tag from the schema][38] so they will be `unverified` by default. Columns don’t get a tag, so they need to be reviewed.
+Tables and views [get a tag from the schema][38] so they will be `unverified` by default. Columns don't get a tag, so they need to be reviewed.
 
 Next, the product team creates the objects. Here is the `sql/product.sql` file (the view from the beginning of this article but without the security):
 
@@ -561,11 +573,11 @@ This is not instantaneous. In my case it took a minute and a half until the amou
 
 In the case of just tables, you have one mask per column. But using views, you can have multiple ones. For example, in the demo, `email` is tagged on the table and view, which means it will get masked at both places.
 
-![Figure 10: Every layer of the query gets masked][23]
+![Figure 10: A query passes every layer][23]
 
-**The mask needs to mask itself**. That’s why `mask_email` shows a double result. The mask returning a hash becomes the hash of a hash after view and doesn’t work anymore in joins.
+**The mask needs to mask itself**. A masked value goes through the mask again at the next layer, so `mask_email` gives `a***@idontlikeai.dev` for that value too. A mask that returns a hash would give the hash of a hash after the view, and that no longer works in joins.
 
-**Every layer needs to be checked**. When I changed `orders` status back to `unverified` and kept the view on `verified`, it showed empty results.
+**Every layer needs to be checked**. When I changed the status of `orders`, the other table under the view, back to `unverified` and kept the view on `verified`, it showed empty results.
 
 **Maximum five**. According to the docs, [a query can be layered up to 5 policies][17]. It seems like this refers to the depth of the query. A table with a policy plus four views above it with their own policies can be queried. The fifth view breaks things. A column masked only via a view is already masked by the table, so the intermediate view does not need tags.
 
@@ -679,7 +691,7 @@ Masking or filtering rows is not enough either. Below are some of the [requireme
 
 ## Cleanup
 
-There was no mention of any additional costs for using ABAC in [its documentation][03]. However, there is definitely a cost for running the demo. The warehouse during usage and even when idle, and the [NAT gateway][19] of the workspace.
+There was no mention of any additional costs for using ABAC in [its documentation][03]. However, there is definitely a cost for running the demo. The warehouse during usage and even when idle, and the NAT gateway that Databricks creates in the [managed resource group][19] because of disablePublicIp.
 
 First, clean up the policies (without the tag, they will block all queries):
 
