@@ -134,7 +134,7 @@ The [v0.5.1 worker][27] highlights the functional split. The `Monitor` function 
 
 It is important to clarify that OpenDSC is neither a replacement for Microsoft DSC nor a revival of PowerShell DSC. It functions as a higher-order tool, similar to WinGet or Azure Machine Configuration, where `dsc` remains the underlying engine for all testing and configuration applications.
 
-![Figure 1: OpenDSC LCM in pull mode](images/opendsc-pull-mode-diagram.png)
+![Figure 2: OpenDSC LCM in pull mode](images/opendsc-pull-mode-diagram.png)
 
 In a pull configuration, a node performs [registration][28] using a client certificate and a registration key. Once registered, the node stores a unique ID provided by the server. All subsequent interactions are authenticated via the client certificate, meaning the registration key is only required for the initial handshake.
 
@@ -209,9 +209,9 @@ The OpenDSC LCM version is used in combination with the [Microsoft DSC engine ve
 
 The final architecture of this lab is shown in Figure 2. It consists of two [Azure Verified Modules][09], creating a container registry for the OpenDSC pull server image and deploying the pull server on Azure Container Apps, a Windows node and the necessary infrastructure.
 
-![Figure 2: The OpenDSC pull server on Azure Container Apps with a Windows node](images/opendsc-azure-architecture.png)
+![Figure 3: The OpenDSC pull server on Azure Container Apps with a Windows node](images/opendsc-azure-architecture.png)
 
-The prererequisites for this lab:
+The prerequisites for this lab:
 
 - Azure account with sufficient permissions to create the resources.
 - PowerShell 7 with `Az` module, connected to Azure using `Connect-AzAccount`.
@@ -226,7 +226,7 @@ The client certificate handling can be configured in two different ways. The Ing
 
 The diagram below shows the interaction of mTLS between the container apps and OpenDSC.
 
-![Figure 3: Mutual TLS through the Container Apps ingress][47]
+![Figure 4: Mutual TLS through the Container Apps ingress][47]
 
 The LCM creates its own client certificate. The identity of the node is validated by the middleware on the server side by checking the certificate itself. The value of the header's Hash is not used.
 
@@ -452,7 +452,7 @@ Here are 5 things I'd start with for a production pilot. Not validated in the la
 - CertificateSource: Platform (for nodes that have a suitable certificate already from your PKI). Test enrollment/rotation before rollout.
 - Explicit subnet egress. e.g. [NAT Gateway][43] instead of public IP per node.
 
-![Figure 4: Proposed production setup with private ingress, PostgreSQL, shared bundle storage](images/opendsc-production-shape.png)
+![Figure 5: Proposed production setup with private ingress, PostgreSQL, shared bundle storage](images/opendsc-production-shape.png)
 
 Now we need to convert our MOF documents to DSC configuration documents. Inventory your existing resources. Don't assume everything will convert or everything needs replacing. Read [the DSC overview][04] to see what can be invoked by the PowerShell adapters. My course [Migrating from PowerShell DSC to Microsoft DSC][21] covers the inventory.
 
