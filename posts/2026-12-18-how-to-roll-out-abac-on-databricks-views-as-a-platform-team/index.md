@@ -1,6 +1,6 @@
 ---
 title: "How to roll out ABAC on Databricks views as a platform team"
-status: draft            # published puts the post on the site
+status: published            # published puts the post on the site
 tags: ["Databricks", "Azure"]
 custom_excerpt: "Protect tables and views with the same governed tags and policies, kept as code by the platform team."
 feature_image: images/cover.jpg
