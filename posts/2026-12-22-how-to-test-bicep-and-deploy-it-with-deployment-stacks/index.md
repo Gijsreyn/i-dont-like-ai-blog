@@ -30,15 +30,17 @@ Therefore, why did both tests succeed? Because I have created two valid tests fo
 - Azure CLI 2.89.0 or higher. Although deployment stacks have been supported since 2.61.0, the feature `az stack-whatif` was added in August 2026 in version 2.89.0.
 - An Azure DevOps project with two Azure Resource Manager service connections and a resource group. The resource group is called `rg-bicep-testing` and the stack `stack-storage` in all commands below.
 
-## Linter results
+## What the linter doesn't catch
 
-This is the modification I made to the storage account. In the parameter file I changed `false` to `true`:
+Removing the managed identity didn't cause either of my tests to fail. But what if I changed something on the storage account itself?
+
+In the parameter file, I changed `allowPublicAccess` from `false` to `true`:
 
 ```bicep
 param allowPublicAccess = true
 ```
 
-Using `bicep lint` I can validate the parameter file against the bicep file. I specified a Boolean type and provided a boolean value. How can the linter tell me that I don't ever want to allow anonymous access to blobs in this storage account?
+`bicep lint` was perfectly happy with that change as well. I asked for a Boolean and provided one. But how would the linter know that I never want to allow anonymous access to blobs in this storage account?
 
 It should be noted that allowing anonymous access to blobs by setting `allowBlobPublicAccess` to `true` allows enabling anonymous access to containers if one has permission but does not expose all blobs publicly. I wish to disallow this completely.
 
