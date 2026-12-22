@@ -129,7 +129,7 @@ azure-pipelines.yml
    param allowPublicAccess = false
    ```
 
-These two files will lint and build without any warnings on Bicep CLI 0.50.24. Note that the storage account name needs to be unique in Azure so please substitute `` with your own name also in the test below.
+These two files will lint and build without any warnings on Bicep CLI 0.50.24. Note that the storage account name needs to be unique in Azure.
 
 ## So what am I testing if I have not deployed anything?
 
@@ -199,7 +199,7 @@ The package brings in `Azure.Bicep.RpcClient` 0.50.24, which contains `PooledBic
 
    I am using MSTest 4.5.1, which is also pinned in the Bicep repo.
 
-2. Create the file `tests/Infra.Tests/StorageTests.cs` with the following content. Change `` to the parameter file name you used:
+2. Create the file `tests/Infra.Tests/StorageTests.cs` with the following content. Change `<storage-account-name>` to the parameter file name you used:
 
    ```csharp
    using Bicep.RpcClient;
@@ -280,7 +280,7 @@ Things to note while creating your own tests:
 - `BicepVersion = "0.50.24"` fixes the version of Bicep CLI and ensures consistent results across different machines. It gets downloaded to `~/.bicep/bin` on first run.
 - The factory is managed by the user. Make sure to dispose pooled factory at the end of test or fixture. For bigger test suites it is possible to share one factory per test class to avoid starting CLI for each test.
 - Type lookup in `GetArmResourceOfType` is case insensitive. The property path `/properties/allowBlobPublicAccess` is case sensitive RFC 6901 JSON Pointer.
-- Outputs are stored in `snapshot.Outputs` by their name as json values. `storageAccountId` is present.
+- Outputs are stored in `snapshot.Outputs` by their name as JSON values. `storageAccountId` is present.
 
 ### Make it fail on purpose
 
@@ -602,7 +602,7 @@ The YAML below keeps the what-if result for three hours. If you normally do your
 
 ### Pipeline
 
-This is the content of the file `azure-pipelines.yml`. Replace `` and the two service connection names. `Preview` and `Verify` are using ``. Only `Deploy` is using ``` after approval.
+This is the content of the file `azure-pipelines.yml`. Replace `` and the two service connection names. `Preview` and `Verify` are using ``. Only `Deploy` uses `<deployment-service-connection>`, and only after approval.
 
 ```yaml
 trigger:
