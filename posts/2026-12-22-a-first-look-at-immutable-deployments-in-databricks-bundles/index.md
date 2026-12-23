@@ -2,7 +2,7 @@
 title: "A first look at immutable deployments in Databricks bundles"
 status: draft            # published puts the post on the site
 tags: ["Databricks", "Azure"]
-custom_excerpt: "I deployed a bundle while its job was running. With one line in databricks.yml the run did not notice."
+custom_excerpt: "See how immutable deployments keep a running Databricks job on the code it started with."
 # feature_image: images/cover.png
 # featured: true
 feature_image: images/cover.jpg
@@ -36,6 +36,8 @@ This is controlled by the `workspace.sync_mode` option which has three possible 
 ![Figure 1: Where a job finds its code][03]
 
 ## What you need
+
+Before trying this out, make sure your workspace meets these prerequisites:
 
 - Databricks CLI 1.23.0 or newer (introduced `workspace.sync_mode`).
 - Direct deployment engine. It's been [the only engine][07] since CLI 1.20.0. Bundles containing Terraform state will be migrated automatically on their next deploy.
