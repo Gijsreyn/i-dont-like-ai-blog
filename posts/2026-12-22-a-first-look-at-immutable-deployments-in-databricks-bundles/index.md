@@ -247,6 +247,8 @@ I didn't test a wheel but according to [the tests of the CLI][12] the wheel is p
 
 ## Break the glass
 
+![Figure 5: Break the glass][18]
+
 There are cases where immediate action is needed in production and snapshots provide an escape route for that. I couldn't find this in the documentation but it is present in [the tests of the CLI][12] as a method to mark a snapshot as modified and make it writable:
 
 ```powershell
@@ -356,3 +358,4 @@ Have you ever had a deployment change one of your jobs during execution? And hav
 [15]: https://github.com/databricks/cli/tree/v1.32.0/bundle/deploy/snapshot
 [16]: images/screenshot-1-job-task.png
 [17]: images/screenshot-2-read-only.png
+[18]: images/break-the-glass.jpg
