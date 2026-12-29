@@ -2,7 +2,7 @@
 title: "How to set the guardrails of Azure Databricks as a platform team with Microsoft DSC"
 status: draft            # published puts the post on the site
 tags: ["Databricks", "Microsoft Desired State Configuration v3", "Azure"]
-custom_excerpt: "Groups, workspace access and security settings of an Azure Databricks account as two documents you can preview."
+custom_excerpt: "Groups, workspace access and security settings of an Azure Databricks account as two documents."
 feature_image: images/cover.jpg
 ---
 
