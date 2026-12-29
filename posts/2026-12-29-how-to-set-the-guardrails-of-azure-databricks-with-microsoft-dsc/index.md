@@ -66,7 +66,7 @@ dsc resource list 'LibreDsc.Databricks/*'
 You should see 26 resources. Rerun `manifest` after every upgrade, so the manifests match the executable.
 
 > [!WARNING]
-> `DSC_RESOURCE_PATH` replaces the search on `PATH`. If you use additional DSC resources, you'll need to include the paths to their folders as well, or the engine no longer finds them (remember to use a semicolon on Windows).
+> Up to version 3.3, `DSC_RESOURCE_PATH` replaces the search on `PATH`. If you use additional DSC resources, you'll need to include the paths to their folders as well, or the engine no longer finds them (remember to use a semicolon on Windows). From 3.4.0-preview.3 on, the engine searches both.
 
 ## The workspace (with an Azure Verified Module)
 
