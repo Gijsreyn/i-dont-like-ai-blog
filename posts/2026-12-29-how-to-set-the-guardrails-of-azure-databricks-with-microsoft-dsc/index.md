@@ -8,7 +8,7 @@ feature_image: images/cover.jpg
 
 On January 22, 2026, I [submitted a PR][01] to the Databricks CLI. It added one new command, `databricks dsc`, to allow managing a workspace with Microsoft Desired State Configuration (DSC). The PR was closed within a few hours. The feedback was pretty fair: declarative config should either be bundles or Terraform. If you really care about DSC, make it its own CLI.
 
-So I made one. It's called [`dsc-databricks`][02]. For 0.7.0, I rewrote all the resources to use the new [Databricks SDK for Go](https://github.com/databricks/databricks-sdk-go). For 0.8.,0 I added everything this series needed (spoiler).
+So I made one. It's called [`dsc-databricks`][02]. For 0.7.0, I rewrote all the resources to use the new [Databricks SDK for Go](https://github.com/databricks/databricks-sdk-go). For 0.8.0, I added everything this series needed (spoiler).
 
 Rewrites are a great time to ask yourself what you're even doing. Here's what I did: I took the seat of a platform team and wrote three posts working from the outside in:
 
@@ -20,7 +20,7 @@ Rewrites are a great time to ask yourself what you're even doing. Here's what I 
 
 And I finished each of them by describing what a user would see. If nobody knows you have a guardrail until they hit it, you only have half a guardrail.
 
-I also discovered what I was missing while writing this series. At the account level, there was only one resource: users. The platform team also needs groups, attaching a workspace to those groups, and configuring the account. These four resources are all new in 0.8.0.
+I also discovered what I was missing while writing this series. At the account level, there was only one resource: users. The platform team also needs groups, a way to assign those groups to a workspace, and the settings of the account. Those three resources are new in 0.8.0, together with a fourth one for part three.
 
 ## Two levels and two types of admin
 
@@ -33,6 +33,8 @@ There are two levels in Azure Databricks. Most problems happen when you forget w
 
 Databricks suggests [restricting account admins to a small group of people][05] and getting your day-to-day work done as a workspace admin. This post contains two documents because of the difference between account admins and workspace admins. The first document is deployed by account admins (rarely). The second document is deployed either by workspace admins or by pipelines (a lot).
 
+![Figure 2: Few account admins, more workspace admins][28]
+
 ## Prerequisites
 
 - An Azure subscription where you can create a new resource group.
@@ -43,7 +45,7 @@ Databricks suggests [restricting account admins to a small group of people][05] 
 
 ## Install the engine and the resources
 
-`dsc-databricks` is a single executable that contains all the resources. To deploy these resources, the Microsoft DSC engine parses a document and determines the order in which each resource needs to be deployed. It then calls your `dsc-databricks` executable to do the work. For our purposes, you need both the engine and `dsc-databricks`. To use this preview, you must install the [version 3.2 or greater][08] DSC engine:
+`dsc-databricks` is a single executable that contains all the resources. To deploy these resources, the Microsoft DSC engine parses a document and determines the order in which each resource needs to be deployed. It then calls your `dsc-databricks` executable to do the work. For our purposes, you need both the engine and `dsc-databricks`. Previewing changes, which we do later on, takes [version 3.2 or greater][08] of the DSC engine:
 
 ```powershell
 Install-PSResource -Name PSDSC -Repository PSGallery
@@ -61,14 +63,14 @@ $env:DSC_RESOURCE_PATH = 'C:\dsc-resources\databricks'
 dsc resource list 'LibreDsc.Databricks/*'
 ```
 
-There will be 26 resources, so you'll have to rerun `manifest` after every upgrade to ensure the manifests are owned by the executable.
+You should see 26 resources. Rerun `manifest` after every upgrade, so the manifests match the executable.
 
 > [!WARNING]
-> Don't rely on searching `PATH` for manifests; use `DSC_RESOURCE_PATH` instead. If you use additional DSC resources, you'll need to include paths to their folders as well (remember to use a semicolon on Windows).
+> `DSC_RESOURCE_PATH` replaces the search on `PATH`. If you use additional DSC resources, you'll need to include the paths to their folders as well, or the engine no longer finds them (remember to use a semicolon on Windows).
 
 ## The workspace (with an Azure Verified Module)
 
-This series needs a workspace. Create one and save it in a file called `main.bicep`. This one uses the [Azure Verified Module for Databricks][09]:
+This series needs a workspace. Save this in a file called `main.bicep`. It uses the [Azure Verified Module for Databricks][09]:
 
 ```bicep
 @description('The region of the workspace. It has to support serverless compute.')
@@ -100,7 +102,7 @@ output workspaceUrl string = 'https://${workspace.outputs.workspaceUrl}'
 output workspaceId string = workspace.outputs.workspaceResourceId
 ```
 
-Ignore the second output. Note how weirdly named it is in the module. The `workspaceResourceId` is the ID that Databricks assigns to the workspace (i.e. the number at the end of the workspace address). It's _not_ the resource ID that Azure assigns to it (as [these module outputs][25] would lead you to believe). Databricks needs this ID to tell which workspace a group belongs to.
+Don't skip the second output, even though it's weirdly named in the module. The `workspaceResourceId` is the ID that Databricks assigns to the workspace (i.e. the number in the workspace address). It's _not_ the resource ID that Azure assigns to it (the [module outputs][25] say so too). Databricks needs this ID to tell which workspace a group is assigned to.
 
 Create the workspace. Be sure to keep both outputs:
 
@@ -191,7 +193,7 @@ resources:
       value: "true"
 ```
 
-![Figure 2: One document for the groups, their way into the workspace and the settings of the account][27]
+![Figure 3: One document for the groups and their way into the workspace][27]
 
 Three things happen in this document.
 
@@ -199,7 +201,7 @@ Three things happen in this document.
 
 If you're reading this document, groups probably live in Microsoft Entra ID. If you created your account after August 1, 2025, you have [automatic identity management][11] enabled by default, meaning you can use an Entra ID group as-is. In that case, you should remove the three `AccountGroup` blocks and leave assignments as is. The demo creates these groups to be self-contained. To experience part two as a user, log into the account console and add yourself to `sales-engineers` under **User management**.
 
-**Groups gain access to a workspace via assignments.** It's possible for an account group to live for a while and its members not be able to access any workspaces. An `WorkspaceAssignment` resource links an account group and a workspace. You can assign either `USER` or `ADMIN` access. As of September 14, 2026, Databricks chooses a principal's entitlements [when they are added][12]. We're not using this resource to specify entitlements, only access levels. So the groups are given the same entitlements as the workspace granted its users: access to the workspace and access to Databricks SQL.
+**Groups gain access to a workspace via assignments.** It's possible for an account group to live for a while and its members not be able to access any workspaces. A `WorkspaceAssignment` resource links an account group and a workspace. You can assign either `USER` or `ADMIN` access. As of September 14, 2026, Databricks chooses a principal's entitlements [when they are added][12]. We're not using this resource to specify entitlements, only access levels. So the groups are given the same entitlements as the workspace granted its users: access to the workspace and access to Databricks SQL.
 
 **All these settings are account-wide decisions.** The values are all strings, even if they're yes or no:
 
@@ -208,15 +210,15 @@ If you're reading this document, groups probably live in Microsoft Entra ID. If 
 | `llm_proxy_partner_powered`         | [Partner AI features are available][14]                  |
 | `llm_proxy_partner_powered_enforce` | An account value takes precedence over a workspace value |
 
-Note how these are both policy decisions. You don't want your data run through a partner's model? Put `"false"` in these two blocks in a file somebody approved.
+Note how these are both policy decisions. You don't want your data run through a partner's model? Put `"false"` in the first block and keep `"true"` in the second. Then it's in a file somebody approved.
 
-The [resource's reference][15] contains a list of the six settings the resource understands. Databricks uses the same list of settings in the [Settings API keys reference][16].
+The [resource's reference][15] contains a list of the six settings the resource understands. Databricks keeps the full list in the [Settings API keys reference][16].
 
 You won't find one setting I wished were in this document. `restrict_workspace_admins` is one of the account's settings. When I tried setting it, my account replied with `Setting restrict_workspace_admins cannot be modified by you`. Though you can set it on each workspace individually, so look for it in the second document.
 
 ## Preview first before executing
 
-Try what you want to do first without --what-if:
+Try what you want to do first with `--what-if`:
 
 ```powershell
 $env:DATABRICKS_CONFIG_PROFILE = 'platform-account'
@@ -224,7 +226,7 @@ $env:DATABRICKS_CONFIG_PROFILE = 'platform-account'
 dsc config --parameters-file account.parameters.json set --what-if --file account.dsc.config.yaml
 ```
 
-Nothing will be generated. Notice that for each resource, there is both the existing state and the future state. For a group, that looks like:
+Nothing will be created. Notice that for each resource, there is both the existing state and the future state. For a group, that looks like:
 
 ```yaml
 metadata:
@@ -263,21 +265,21 @@ results:
 
 Note I don't include timings. A resource uses `_exist: false` to indicate something doesn't exist. For groups there's no `id` in `afterState`, because the account assigns one when you create the group. Notice that I don't include a `principal_id` when predicting what will happen if you assign that group. I specifically designed it this way: you should be able to read and understand a doc that creates and assigns a group all at once, even if the group doesn't exist yet.
 
-The interesting part about a setting is that settings always exist. `beforeState` tells you what the account currently insists on and `changedProperties` will have `value` when your document says something different. In my account, both of those properties already had the same value my document did, so I have empty `changedProperties`s for them.
+The interesting part about a setting is that settings always exist. `beforeState` tells you what the account currently insists on and `changedProperties` will have `value` when your document says something different. In my account, both settings already had the same value my document did, so their `changedProperties` is empty.
 
-If the what-if shows you what you expect, remove the --what-if:
+If the what-if shows you what you expect, remove the `--what-if`:
 
 ```powershell
 dsc config --parameters-file account.parameters.json set --file account.dsc.config.yaml
 ```
 
-Do this twice. The second time will do nothing, because each resource checks with the account to see what exists. Nothing could possibly be wrong in your state file.
+Do this twice. The second time will do nothing, because each resource checks with the account to see what exists. There's no state file that could be wrong.
 
-Why is the first time so slow? The account doesn't include the group in the second (because you just created it), so it can't make an assignment until it knows about the group. Took me about a minute for three groups.
+Why is the first time so slow? The account doesn't list a group the second you create it, so an assignment has to wait until the group shows up. Took me about a minute for three groups.
 
 ## The workspace document
 
-Moving up a level. Save this to `workspace.dsc.config.yaml`:
+Moving down a level. Save this to `workspace.dsc.config.yaml`:
 
 ```yaml
 $schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
@@ -321,13 +323,15 @@ resources:
 
 Why two resources? Because there are a couple of APIs for settings in Databricks. There's `WorkspaceConf`, an old one (just a list of keys). And there's `WorkspaceSetting`, the new Settings API. Only the [old one][18] has a token lifetime. It's not [part of the new one's list][16].
 
-The one I wouldn't miss? **Restricting the workspace admins**. Otherwise, a workspace admin can change who owns a job to anyone and execute it as someone who doesn't have their own permissions. By restricting it, the workspace admin can only make themselves the owner and can't [execute a job as someone else][13]. You can only change this if you're an account admin and in the workspace.
+The one I wouldn't miss? **Restricting the workspace admins**. Otherwise, a workspace admin can change the owner of a job to anyone and run it with permissions they don't have themselves. By restricting it, the workspace admin can only make themselves the owner and can't [execute a job as someone else][13]. You can only change this if you're an account admin and in the workspace.
 
-**Token lifetime** has news. Databricks is [reducing the default lifetime for personal access tokens][17]. If you don't set a token lifetime, Databricks will set it to 14 days starting December 17, 2026, for new accounts and March 15, 2027, for existing accounts. So at most, tokens will only be valid for one year starting March 15, 2027. You're limited by `maxTokenLifetimeDays` to less than that in your own workspace (Databricks [recommends you set this lower than 90 days][18]). I'm setting mine to 60. Note that this will only impact new tokens. Existing ones retain their creation date.
+**Token lifetime** has news. Databricks is [reducing the default lifetime for personal access tokens][17]. If you don't set a token lifetime, Databricks will set it to 14 days starting December 17, 2026, for new accounts and March 15, 2027, for existing accounts. So at most, tokens will only be valid for one year starting March 15, 2027. You're limited by `maxTokenLifetimeDays` to less than that in your own workspace (Databricks [recommends you set this lower than 90 days][18]). I'm setting mine to 60. Note that this will only impact new tokens. Existing ones keep the end date they have.
 
 **Those four switches** are four of the six [data exfiltration safeguards][19] Databricks provides for the workspace UI: download notebook output, download query output, copy output table, and export notebook. The other two concern files in volumes and MLflow artifacts. Mine don't prevent someone who wants to exfiltrate data. They just prevent the unconsidered data exfiltration: exporting to Excel.
 
-Be honest with yourself. If you have a team of analysts living in Excel, this list is too restrictive. Fine. I'm not saying these settings are right. I'm saying if you want to know what your workspace's settings are, they're here. There's even a little comment describing what they do.
+![Figure 4: Results stay in the workspace][29]
+
+Be honest with yourself. If you have a team of analysts living in Excel, this list is too restrictive. Fine. I'm not saying these settings are right. I'm saying if you want to know what your workspace's settings are, they're here. There's even a name on each one that says why.
 
 Preview and apply the changes using the workspace's profile:
 
@@ -343,7 +347,7 @@ dsc config set --file workspace.dsc.config.yaml
 
 ## What the user sees
 
-Nothing. When it works, the account doc is invisible. A `sales-engineers` member visits the URL to this workspace and checks in. A member in no groups tries and fails; that's the right answer.
+Nothing. When it works, the account doc is invisible. A `sales-engineers` member visits the URL of this workspace and gets in. A member in no groups tries and fails; that's the right answer.
 
 Here are some subtle traces of the workspace doc:
 
@@ -354,9 +358,9 @@ Here are some subtle traces of the workspace doc:
 
 Workspace admins see something else. They can change themselves to be the owner of any job (and only themselves).
 
-Note that you should announce this change before you make it. Users expect to be able to download things on Tuesdays. Otherwise, there will be a ticket. And they'll be right.
+Note that you should announce this change before you make it. If a download button disappears on a Tuesday and nobody said anything, there will be a ticket. And they'll be right.
 
-## Just make sure it does
+## Just make sure it stays that way
 
 Someone makes one click in a portal and changes some property. You can easily learn:
 
@@ -366,7 +370,9 @@ dsc config test --file workspace.dsc.config.yaml
 
 Every item is returned with `inDesiredState`. If it's `false`, it lists which property was different. Just fire this command off each night in a pipeline, and Wednesday morning you know what got changed on Tuesday. A subsequent `set` will fix things.
 
-Note also that `set` returns an exit code of 0 if something is different. So if you only run `set` in a pipeline, it will always stay green. Tell it to fail if the result doesn't match:
+![Figure 5: The nightly check finds what somebody changed by hand][30]
+
+Note also that `test` returns an exit code of 0 even if something is different. So if you only run `test` in a pipeline, it will always stay green. Make it fail if the result doesn't match:
 
 ```powershell
 $test = dsc config test --output-format json --file workspace.dsc.config.yaml | ConvertFrom-Json
@@ -374,15 +380,15 @@ $drift = @($test.results | Where-Object { -not $_.result.inDesiredState })
 if ($drift) { throw "Changed by hand: $($drift.name -join ', ')" }
 ```
 
-## When to stop
+## Where this stops
 
 Better to tell you now than halfway through.
 
-- **You don't get rid of blocks by deleting them.** In DSC, only things that you give names to get touched. To delete a group, you simply add `_exist: false` to its block. You can't delete a setting. You just assign it a value.
+- **You don't get rid of things by deleting their block.** DSC only touches what's in the document. To delete a group, you keep its block and add `_exist: false` to it. You can't delete a setting. You just assign it a value.
 - **There's a delay with some settings.** Some settings don't get to running compute until you restart (e.g. [`disable_legacy_dbfs`][26]). Some reads lag writes. When I increased the token lifetime, Databricks continued to return the old value for 45 seconds or so. Then it started flipping back and forth. It would be wrong to check for drift immediately after applying something. The same is true of new groups, just longer. For several minutes after the first apply, when I checked my account, it sometimes said a group existed and sometimes not.
 - **Not everything's a resource.** You can't do these things yet: associate a metastore with a workspace, configure network connectivity, add IP access lists, create budgets, or set your account's Personal Compute setting. See the [list of resources][21] to know what exists.
 - **You can't assign entitlements to groups.** Remember the assignment above.
-- **Existing workspaces have history.** Since October 8, 2026, new workspaces will be [sans legacy features][22]. Older workspaces may include DBFS and the Hive metastore. Settings like `disable_legacy_access` and `disable_legacy_dbfs` are properties of a `WorkspaceSetting`. You don't want to migrate these properties in a demo.
+- **Existing workspaces have history.** Since October 8, 2026, new workspaces will be [sans legacy features][22]. Older workspaces may include DBFS and the Hive metastore. Settings like `disable_legacy_access` and `disable_legacy_dbfs` are properties of a `WorkspaceSetting`. Save those for the end of a migration, not for a demo.
 
 So if you've got Databricks described in Terraform and you're happy with that, don't bother. I created all this assuming you already had your configuration in Microsoft DSC and the only thing missing was Databricks.
 
@@ -400,7 +406,7 @@ foreach ($group in 'platform-admins', 'sales-engineers', 'sales-analysts') {
 Remove-AzResourceGroup -Name 'rg-platform-demo' -ForceDeletionType 'Microsoft.Databricks/workspaces'
 ```
 
-The two account settings are left unchanged. If the preview tells you they changed, set them back to the `beforeState`. (That's how you set one to `false` if `beforeState` had a `true` in it):
+The two account settings stay the way the document left them. If the preview told you they changed, set them back to the value in `beforeState`. This is how you do that for one of them, if `beforeState` had `false` in it:
 
 ```powershell
 dsc resource set --resource LibreDsc.Databricks/AccountSetting --input (@{ setting_name = 'llm_proxy_partner_powered'; value = 'false' } | ConvertTo-Json -Compress)
@@ -410,7 +416,7 @@ If you don't specify `-ForceDeletionType`, the [managed resource group won't get
 
 ## What is next
 
-Your account knows who the sales team is. They have access to your workspace. Your workspace has rules. The team doesn't have any data yet. In [part two][03] you give the sales team a catalog with their own storage, create two schemas, and apply grants—all with one document.
+Your account knows who the sales team is. They have access to your workspace. Your workspace has rules. The team doesn't have any data yet. In [part two][03] you give the sales team a catalog with their own storage, create two schemas, and apply grants, all with one document.
 
 Where are your workspaces' settings currently stored? In a file? In someone's head who's clicking stuff?
 
@@ -442,3 +448,6 @@ Where are your workspaces' settings currently stored? In a file? In someone's he
 [25]: https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/databricks/workspace#outputs
 [26]: https://learn.microsoft.com/azure/databricks/dbfs/disable-dbfs-root-mounts
 [27]: images/account-document.jpg
+[28]: images/two-levels.jpg
+[29]: images/closed-gate.jpg
+[30]: images/nightly-check.jpg
