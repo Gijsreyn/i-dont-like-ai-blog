@@ -1,6 +1,6 @@
 ---
 title: "How to test Bicep and deploy it with deployment stacks"
-status: draft            # published puts the post on the site
+status: published            # published puts the post on the site
 tags: ["Bicep", "Azure DevOps", "Azure", ".NET"]
 custom_excerpt: "Both Bicep tests passed. The stack what-if showed Azure would delete my managed identity."
 # feature_image: images/cover.png

@@ -1,6 +1,6 @@
 ---
 title: "A first look at immutable deployments in Databricks bundles"
-status: draft            # published puts the post on the site
+status: published        # published puts the post on the site
 tags: ["Databricks", "Azure"]
 custom_excerpt: "See how immutable deployments keep a running Databricks job on the code it started with."
 # feature_image: images/cover.png
