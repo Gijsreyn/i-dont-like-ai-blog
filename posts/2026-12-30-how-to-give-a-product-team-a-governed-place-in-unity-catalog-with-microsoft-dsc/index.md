@@ -134,7 +134,26 @@ $deployment = New-AzResourceGroupDeployment -ResourceGroupName 'rg-platform-demo
 } | ConvertTo-Json | Set-Content -Path 'catalog.parameters.json'
 ```
 
+Open `catalog.parameters.json` and you'll see this, with your own subscription ID in it:
+
+```json
+{
+  "parameters": {
+    "accessConnectorId": "/subscriptions/<subscription-id>/resourceGroups/rg-platform-demo/providers/Microsoft.Databricks/accessConnectors/dbac-sales",
+    "storageUrl": "abfss://sales@stsalesdemo001.dfs.core.windows.net/"
+  }
+}
+```
+
 That file represents the connection between our two worlds. Bicep knows the ID of the connector, and DSC needs it.
+
+If you'd rather write the file by hand, DSC also takes YAML. Save it as `catalog.parameters.yaml` and use that name in the commands below:
+
+```yaml
+parameters:
+  accessConnectorId: /subscriptions/<subscription-id>/resourceGroups/rg-platform-demo/providers/Microsoft.Databricks/accessConnectors/dbac-sales
+  storageUrl: abfss://sales@stsalesdemo001.dfs.core.windows.net/
+```
 
 ## The catalog as one document
 
