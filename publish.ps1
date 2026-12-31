@@ -240,6 +240,18 @@ try {
         }
     }
 
+    # The files to download, before the posts that link to them: a file that a code block is to become is written
+    # when it is missing or behind, see files.ps1. A post with such a file gets the tag of the setting FileTag,
+    # which takes a version of the module that has -FileTag.
+    # In a dry run it only says which files it would write.
+    $fileTag = @{}
+    if (-not $SkipPosts) {
+        & (Join-Path -Path $PSScriptRoot -ChildPath 'files.ps1') -WhatIf:$dryRun
+        if ($site.FileTag -and (Get-Command -Name 'Sync-GhostPost').Parameters.ContainsKey('FileTag')) {
+            $fileTag['FileTag'] = $site.FileTag
+        }
+    }
+
     # 3. The tags, before the posts: a post that names a tag that is not there creates it with only that name.
     if (-not $SkipPosts -and $site.TagsPath -and (Test-Path -LiteralPath $site.TagsPath)) {
         $tags = Sync-GhostTag -Path $site.TagsPath -WhatIf:$dryRun -Confirm:$false
@@ -248,13 +260,13 @@ try {
 
     # 4. The pages. The routes of the theme show some of them: /books/my-book/ needs the page my-book.
     if (-not $SkipPosts -and $site.PagesPath -and (Test-Path -LiteralPath $site.PagesPath)) {
-        $pages = Sync-GhostPage -Path $site.PagesPath -Recurse -WhatIf:$dryRun -Confirm:$false
+        $pages = Sync-GhostPage -Path $site.PagesPath -Recurse @fileTag -WhatIf:$dryRun -Confirm:$false
         $pages | Format-Table -Property Action, Status, Slug, Url -AutoSize
     }
 
     # 5. The posts.
     if (-not $SkipPosts) {
-        $posts = Sync-GhostPost -Path $site.PostsPath -Recurse -WhatIf:$dryRun -Confirm:$false
+        $posts = Sync-GhostPost -Path $site.PostsPath -Recurse @fileTag -WhatIf:$dryRun -Confirm:$false
         $posts | Format-Table -Property Action, Status, Slug, Url -AutoSize
     }
 

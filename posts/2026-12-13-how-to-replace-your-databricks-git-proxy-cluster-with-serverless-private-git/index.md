@@ -182,6 +182,8 @@ module privateLinkService 'br/public:avm/res/network/private-link-service:0.4.0'
 output privateLinkServiceId string = privateLinkService.outputs.resourceId
 ```
 
+[The Bicep file for the Private Link service](private-git.bicep)
+
 The template takes a virtual network and two subnets that are there already. The subnet of the Private Link service needs its [network policies for Private Link services disabled][12], or the deployment is refused.
 
 Deploy it to the resource group of the virtual network, and keep the output:

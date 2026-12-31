@@ -55,6 +55,10 @@ To publish from this machine instead of through the workflow:
   to it on your own; point out what you notice instead.
 - **Check your work with `./preview.ps1`.** It fails on front matter that Ghost does not take. Say so when you
   could not run it.
+- **Code a reader can download is written in the post.** Put the code block in the post and, on the first line
+  of text below it, a link to a file next to the post: `[The configuration document](files/main.dsc.yaml)`.
+  Do not write that file yourself: `./files.ps1` makes it from the block, and `./preview.ps1` runs it. Do not
+  add the tag `#resource` either, a publish does. See [Files to download](#files-to-download).
 - **A picture looks like the site.** The style is read from the theme, see `brand/README.md`. The prompt for an
   image generator comes from `./cover.ps1 -Prompt`, not from your own words, and a cover from `./cover.ps1`:
   both stay on this machine. What a picture says, `feature_image_alt`, is the author's like the rest of the
@@ -120,6 +124,57 @@ Good to know:
   it when it is told to, see [What a publish does](#what-a-publish-does). `./publish.ps1` never removes a post.
 - **Renaming a folder makes a new post**, because the slug changes. The old post is then one whose file was
   removed. To rename a folder and keep its post, put the old slug in the front matter as `slug`.
+
+## Files to download
+
+A reader can download the code of a post as a file. The post is where that code is written, and the file is made
+from it. A code block becomes a file when the first line of text below it links to a file next to the post:
+
+````markdown
+```yaml
+resources:
+  - name: The first one
+```
+
+[The configuration document](files/main.dsc.yaml)
+````
+
+```powershell
+./files.ps1           # write the files that are missing or behind on their code block
+./files.ps1 -WhatIf   # only say which
+```
+
+`./files.ps1` writes `files/main.dsc.yaml` next to the `index.md` of that post. `./preview.ps1` and
+`./publish.ps1` run it before they send the posts, so there is rarely a reason to run it yourself. A publish then
+uploads the file and puts its address in the link. The same goes for a page.
+
+- **A post that is HTML works the same way.** A post that was pulled from the site has its code in
+  `<pre><code>`. There the link goes in the paragraph right after the block:
+  `</code></pre><p><a href="files/main.dsc.yaml">The configuration document</a></p>`. Keep an empty line out of
+  such a block: write it as `&#10;`, as the site does, or the rest of the block is read as Markdown.
+- **The post is the source, the file is the copy.** Change the code block, never the file: the next run writes
+  the file again. Commit the file with the post.
+- **One block is one file.** The block is the whole file. For a file that is shown in parts, or that is not
+  code, such as a PDF or a ZIP, make the file yourself and link to it from a line that is not right below a
+  code block. Such a file is uploaded as it is.
+- **Mind a link right below a code block.** It turns that block into the file. A command to run a file,
+  followed by a link to that file, would write the command into it: put a sentence in between.
+- **The text of the link is the title of the file** on the page Resources of the site, so "Download" says less
+  than "The configuration document of this post". The first tag of the post is its topic there.
+- **The tag comes by itself.** A post or a page with a file to download gets the tag `#resource`, the setting
+  `FileTag` in `site.psd1`, when it is sent. The page Resources lists the files of the posts that have it. The
+  tag starts with `#`, so a reader does not see it. Do not write it in the front matter.
+- **`./lint.ps1 resources` fails on a file that is missing or behind**: one that `./files.ps1` would write. It
+  also fails on two blocks that are to become the same file and differ.
+- **A file is uploaded again when it changes**, under a new address, and the link follows. The old one stays on
+  the site: Ghost cannot remove a file. Anybody who has the address of a file can download it, member or not.
+- **A file of a type that Ghost does not take is uploaded in a ZIP file.** Ghost takes `.yaml`, `.json`, `.py`,
+  `.txt`, `.md`, `.csv`, `.pdf` and `.zip`, among others, and refuses `.ps1`, `.bicep`, `.sql` and `.yml`. Name
+  the file what it is, `files/Set-Thing.ps1`: the publish puts it in a ZIP file, under that name, and the link
+  leads to the ZIP file.
+- **Uploading a file and the tag need version 0.9.0 or later of the Ghost module**, which `GhostVersion` in
+  `site.psd1` and `module-version` in the workflow `Publish` name. In the workflow the tag also needs a version of
+  the action `ghost-deploy-action` that has the input `file-tag`.
 
 ## Tags
 
@@ -219,9 +274,10 @@ workflow `Lint` does that for every pull request, with a job for each linter.
 ./lint.ps1 -List      # their names
 ```
 
-| Linter  | What it looks for                                           | With            | Its settings |
-| ------- | ----------------------------------------------------------- | --------------- | ------------ |
-| `links` | A link to a file, a picture or an address that is not there | [mlc][lint-mlc] | `.mlc.toml`  |
+| Linter      | What it looks for                                                 | With            | Its settings |
+| ----------- | ----------------------------------------------------------------- | --------------- | ------------ |
+| `links`     | A link to a file, a picture or an address that is not there       | [mlc][lint-mlc] | `.mlc.toml`  |
+| `resources` | A file to download that is missing or behind on its code block    | `./files.ps1`   | None         |
 
 [lint-mlc]: https://github.com/becheran/mlc
 

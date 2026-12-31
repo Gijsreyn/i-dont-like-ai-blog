@@ -188,6 +188,15 @@ catch {
     Write-Warning -Message "The covers were not brought up to date: $($_.Exception.Message)"
 }
 
+# The files to download, before the posts that link to them: a file that a code block is to become is written
+# when it is missing or behind, see files.ps1. A post with such a file gets the tag of the setting FileTag,
+# which takes a version of the module that has -FileTag.
+& (Join-Path -Path $PSScriptRoot -ChildPath 'files.ps1')
+$fileTag = @{}
+if ($site.FileTag -and (Get-Command -Name 'Sync-GhostPost').Parameters.ContainsKey('FileTag')) {
+    $fileTag['FileTag'] = $site.FileTag
+}
+
 # 4. The tags of this repository, before the posts: a post that names a tag that is not there creates it with
 # only that name.
 if ($site.TagsPath -and (Test-Path -LiteralPath $site.TagsPath)) {
@@ -198,13 +207,13 @@ if ($site.TagsPath -and (Test-Path -LiteralPath $site.TagsPath)) {
 # 5. The pages of this repository. The routes of the theme show some of them: /books/my-book/ needs the page
 # my-book.
 if ($site.PagesPath -and (Test-Path -LiteralPath $site.PagesPath)) {
-    $pages = @(Sync-GhostPage -Path $site.PagesPath -Recurse)
+    $pages = @(Sync-GhostPage -Path $site.PagesPath -Recurse @fileTag)
     $pages | Format-Table -Property Action, Status, Slug -AutoSize
 }
 
 # 6. The posts of this repository.
 Write-Information -MessageData "Bringing the posts of $($local.Url) up to date with $($site.PostsPath)."
-$posts = @(Sync-GhostPost -Path $site.PostsPath -Recurse)
+$posts = @(Sync-GhostPost -Path $site.PostsPath -Recurse @fileTag)
 $posts | Format-Table -Property Action, Status, Slug, @{ Name = 'Preview'; Expression = { $_.Url } } -AutoSize
 
 Write-Information -MessageData ''

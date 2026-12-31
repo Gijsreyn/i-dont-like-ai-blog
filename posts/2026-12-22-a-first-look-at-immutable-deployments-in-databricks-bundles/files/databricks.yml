@@ -1,0 +1,21 @@
+bundle:
+  name: nightly-report
+
+workspace:
+  sync_mode: immutable
+
+resources:
+  jobs:
+    nightly_report:
+      name: nightly-report
+      tasks:
+        - task_key: report
+          notebook_task:
+            notebook_path: ./src/report.py
+
+targets:
+  prod:
+    mode: production
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
