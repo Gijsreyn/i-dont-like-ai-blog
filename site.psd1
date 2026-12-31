@@ -24,8 +24,12 @@
     # The folder with the tags, one file per tag.
     TagsPath             = 'tags'
 
+    # The tag that a post or a page with a file to download gets by itself. It starts with #, so a reader does
+    # not see it. The page Resources of the theme lists the files of the posts that have it.
+    FileTag              = '#resource'
+
     # The Ghost module of the PowerShell Gallery that the scripts need at least.
-    GhostVersion         = '0.8.1'
+    GhostVersion         = '0.9.0'
 
     # The site on your own machine: the folder it is installed in, which git ignores, and its port.
     LocalPath            = '.local-ghost'

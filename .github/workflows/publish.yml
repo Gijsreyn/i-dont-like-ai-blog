@@ -91,12 +91,13 @@ jobs:
       - name: Look for secrets in the files
         run: ./tools/Test-Secret.ps1
 
-      # The address of the live site and the name of the theme are in site.psd1, which the scripts read as well.
+      # The address of the live site, the name of the theme and the tag for a post with a file to download are in
+      # site.psd1, which the scripts read as well.
       - name: Read site.psd1
         id: site
         run: |
           $site = Import-PowerShellDataFile -Path ./site.psd1
-          $values = "url=$($site.LiveUrl)", "theme-name=$($site.ThemeName)"
+          $values = "url=$($site.LiveUrl)", "theme-name=$($site.ThemeName)", "file-tag=$($site.FileTag)"
           Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value $values
 
       # The custom theme from Azure Artifacts feed
@@ -138,7 +139,9 @@ jobs:
           delete: true
           base-ref: ${{ inputs.base_ref }}
           dry-run: ${{ env.DRY_RUN }}
-          module-version: 0.8.1
+          # The tag that a page or a post with a file to download gets, so that the page Resources lists it.
+          file-tag: ${{ steps.site.outputs.file-tag }}
+          module-version: 0.9.0
 
       # The action does not send the settings of the theme, nor its routes, which Ghost keeps apart from a theme.
       # Ghost only lets an owner or an administrator change them, which takes the staff access token. They go

@@ -1,0 +1,144 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  bicepVersion: '0.50.24'
+  subscriptionId: <subscription-id>
+  resourceGroupName: rg-bicep-testing
+  stackName: stack-storage
+  whatIfName: whatif-$(Build.BuildId)
+
+stages:
+  - stage: Checks
+    displayName: Local checks
+    jobs:
+      - job: Lint
+        steps:
+          - bash: |
+              set -euo pipefail
+              curl -Lo bicep "https://github.com/Azure/bicep/releases/download/v$(bicepVersion)/bicep-linux-x64"
+              chmod +x bicep
+              sudo mv bicep /usr/local/bin/bicep
+              bicep --version
+            displayName: Install the Bicep CLI
+
+          - bash: |
+              set -euo pipefail
+              bicep lint --pattern './infra/**/*.bicep'
+              bicep lint --pattern './infra/**/*.bicepparam'
+            displayName: Lint Bicep and parameter files
+
+          - bash: |
+              set -euo pipefail
+              bicep snapshot infra/main.bicepparam \
+                --mode validate \
+                --subscription-id 00000000-0000-0000-0000-000000000001 \
+                --resource-group test-rg \
+                --location eastus
+            displayName: Validate the snapshot baseline
+
+  - stage: Tests
+    displayName: Unit tests
+    dependsOn: Checks
+    jobs:
+      - job: Test
+        steps:
+          - task: UseDotNet@2
+            displayName: Install the .NET 10 SDK
+            inputs:
+              packageType: sdk
+              version: 10.x
+
+          - script: dotnet test ./tests/Infra.Tests
+            displayName: Run the infrastructure tests
+
+  - stage: Preview
+    displayName: Stack what-if
+    dependsOn: Tests
+    jobs:
+      - job: WhatIf
+        steps:
+          - task: AzureCLI@2
+            displayName: Create the what-if result
+            inputs:
+              azureSubscription: <preview-service-connection>
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                stackId="/subscriptions/$(subscriptionId)/resourceGroups/$(resourceGroupName)/providers/Microsoft.Resources/deploymentStacks/$(stackName)"
+
+                az stack-whatif group create \
+                  --name "$(whatIfName)" \
+                  --resource-group "$(resourceGroupName)" \
+                  --stack-id "$stackId" \
+                  --template-file infra/main.bicep \
+                  --parameters infra/main.bicepparam \
+                  --action-on-unmanage deleteResources \
+                  --deny-settings-mode denyDelete \
+                  --retention-interval PT3H \
+                  --validation-level ProviderNoRbac \
+                  --no-color
+
+  - stage: Deploy
+    displayName: Deploy the stack
+    dependsOn: Preview
+    jobs:
+      - deployment: Stack
+        environment: storage-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: BicepDeploy@0
+                  name: deploy
+                  displayName: Create or update the stack
+                  inputs:
+                    azureResourceManagerConnection: <deployment-service-connection>
+                    type: deploymentStack
+                    operation: create
+                    name: $(stackName)
+                    scope: resourceGroup
+                    subscriptionId: $(subscriptionId)
+                    resourceGroupName: $(resourceGroupName)
+                    templateFile: infra/main.bicep
+                    parametersFile: infra/main.bicepparam
+                    actionOnUnmanageResources: delete
+                    actionOnUnmanageResourceGroups: detach
+                    denySettingsMode: denyDelete
+                    bicepVersion: $(bicepVersion)
+
+                - script: echo "Storage account $(deploy.storageAccountId)"
+                  displayName: Show the output of the template
+
+  - stage: Verify
+    displayName: Verify and clean up
+    dependsOn: Deploy
+    jobs:
+      - job: Verify
+        steps:
+          - task: AzureCLI@2
+            displayName: Show what the stack manages
+            inputs:
+              azureSubscription: <preview-service-connection>
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                az stack group show \
+                  --name "$(stackName)" \
+                  --resource-group "$(resourceGroupName)" \
+                  --query "resources[].{resource:id, status:status, denyStatus:denyStatus}" \
+                  --output table
+
+                az stack-whatif group delete \
+                  --name "$(whatIfName)" \
+                  --resource-group "$(resourceGroupName)" \
+                  --yes

@@ -70,6 +70,7 @@ $names = @(
     'LiveUrl', 'LiveAdminApiKey', 'LiveStaffAccessToken', 'PostsPath', 'PagesPath', 'TagsPath', 'GhostVersion'
     'LocalPath', 'LocalPort', 'ThemeName', 'ThemePath', 'ThemeRepository', 'ThemeFeedOrganization'
     'ThemeFeedProject', 'ThemeFeed', 'ThemeFeedToken', 'SecretVault', 'ThemeSettingsPath', 'PrivateThemeSettings'
+    'FileTag'
 )
 foreach ($name in $names) {
     if (-not $settings.ContainsKey($name)) {

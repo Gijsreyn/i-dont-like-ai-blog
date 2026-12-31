@@ -120,6 +120,8 @@ azure-pipelines.yml
    output storageAccountId string = storage.id
    ```
 
+   [The Bicep file with the identity and the storage account](files/infra/main.bicep)
+
 2. Create the following file as `infra/main.bicepparam`:
 
    ```bicep
@@ -197,6 +199,8 @@ The package brings in `Azure.Bicep.RpcClient` 0.50.24, which contains `PooledBic
    </Project>
    ```
 
+   [The test project](files/tests/Infra.Tests/Infra.Tests.csproj)
+
    I am using MSTest 4.5.1, which is also pinned in the Bicep repo.
 
 2. Create the file `tests/Infra.Tests/StorageTests.cs` with the following content. Change `<storage-account-name>` to the parameter file name you used:
@@ -262,6 +266,8 @@ The package brings in `Azure.Bicep.RpcClient` 0.50.24, which contains `PooledBic
        }
    }
    ```
+
+   [The tests of the storage account](files/tests/Infra.Tests/StorageTests.cs)
 
 3. Execute the tests:
 
@@ -750,6 +756,8 @@ stages:
                   --resource-group "$(resourceGroupName)" \
                   --yes
 ```
+
+[The pipeline that tests, previews and deploys](files/azure-pipelines.yml)
 
 For my local run I used `az stack group create` with the same stack settings instead of `BicepDeploy@0`. I also did the verify and what if steps locally. Below is the output from the deployment.
 

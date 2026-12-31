@@ -199,6 +199,8 @@ module workspace 'br/public:avm/res/databricks/workspace:0.12.1' = {
 output workspaceUrl string = 'https://${workspace.outputs.workspaceUrl}'
 ```
 
+[The Bicep file for the workspace](abac-platform/main.bicep)
+
 ABAC requires Unity Catalog, which means that the workspace catalog will be of type `UnityCatalog`. The clusters will have [no public IP addresses][19] due to `disablePublicIp`. This value defaults to `false` in version 0.12.1 of the module if not specified. After deploying the resource and logging into the workspace, you can check its contents:
 
 ```powershell
@@ -280,22 +282,24 @@ These three tags should be sufficient. Every additional tag means another questi
 The tags define what a column is. How the values in the column are treated is defined by three functions in `sql/functions.sql`:
 
 ```sql
-CREATE SCHEMA if not exists governance comment 'functions for the abac policies. Owned by the platform team.';
+CREATE SCHEMA IF NOT EXISTS governance COMMENT 'Functions for the ABAC policies. Owned by the platform team.';
 
-CREATE or replace function governance.hide_every_row()
-Returns boolean
-Return FALSE;
+CREATE OR REPLACE FUNCTION governance.hide_every_row()
+RETURNS BOOLEAN
+RETURN FALSE;
 
-CREATE or replace FUNCTION governance.mask_email(email STRING)
+CREATE OR REPLACE FUNCTION governance.mask_email(email STRING)
 RETURNS STRING
 DETERMINISTIC
 RETURN IF(email LIKE '%@%', CONCAT(LEFT(email, 1), '***@', SUBSTRING_INDEX(email, '@', -1)), '***');
 
-CREATE or replace function governance.hide_amount(amount double)
-Returns double
-Deterministic
-Return cast(NULL as double);
+CREATE OR REPLACE FUNCTION governance.hide_amount(amount DOUBLE)
+RETURNS DOUBLE
+DETERMINISTIC
+RETURN CAST(NULL AS DOUBLE);
 ```
+
+[The three functions of the policies](abac-platform/sql/functions.sql)
 
 These functions are placed in a SCHEMA `governance` which is only editable by the platform team. Two things worth noting:
 
@@ -321,6 +325,8 @@ Now using the tags and functions we have the policies to link them together. Fir
 }
 ```
 
+[The policy that quarantines what is not classified](abac-platform/policies/quarantine_unverified.json)
+
 Note that `for_securable_type` is set to `TABLE` which also covers views. Also note that `{catalog}` is not a Databricks thing. It will be replaced by the function below to allow the same policies to be used on different catalogs (production and development).
 
 Then there are two mask policies. One for masking all columns tagged with pii=email (`policies/mask_email.json`):
@@ -343,6 +349,8 @@ Then there are two mask policies. One for masking all columns tagged with pii=em
 }
 ```
 
+[The policy that masks an email address](abac-platform/policies/mask_email.json)
+
 And one for masking all confidential amounts (`policies/hide_confidential_amount.json`):
 
 ```json
@@ -362,6 +370,8 @@ And one for masking all confidential amounts (`policies/hide_confidential_amount
   }
 }
 ```
+
+[The policy that hides a confidential amount](abac-platform/policies/hide_confidential_amount.json)
 
 ### Sending it to Databricks
 
@@ -451,6 +461,8 @@ function Sync-AbacPolicy {
 Export-ModuleMember -Function Invoke-DatabricksSql, Sync-GovernedTag, Sync-AbacPolicy
 ```
 
+[The PowerShell module that sends the files to Databricks](abac-platform/AbacPlatform.psm1)
+
 `Invoke-DatabricksSql` uses the [Statement Execution API][12] to execute a SQL file against the warehouse. The rest of the functions uploads the respective json files and supports `-WhatIf`. They should be called in this order (tags -> functions -> policies):
 
 ```powershell
@@ -510,6 +522,8 @@ GROUP BY c.customer_id, c.name, c.email;
 GRANT SELECT ON VIEW sales.customer_value TO `analysts`;
 ```
 
+[The tables and the view of the product team](abac-platform/sql/product.sql)
+
 For the demonstration you act as both teams:
 
 ```powershell
@@ -544,6 +558,8 @@ ALTER TABLE sales.orders SET TAGS ('classification' = 'verified');
 
 ALTER VIEW sales.customer_value SET TAGS ('classification' = 'verified');
 ```
+
+[The tags of the data steward](abac-platform/sql/classify.sql)
 
 Note the third statement which is new. The column `lifetime_value` is only present in the view and now it gets a tag that can be matched by the policy on the catalog.
 
@@ -646,6 +662,8 @@ steps:
       SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 ```
 
+[The pipeline for Azure DevOps](abac-platform/azure-pipelines.yml)
+
 Nothing fancy here. Using [workload identity federation][14] the script authenticates as a service principal with the access token provided by Azure DevOps. The service principal has the rights of the platform team as listed in the table above and also `CAN USE` right on the warehouse.
 
 In case of a pull request it will just preview the changes (which requires a [build validation policy][15] in Azure Repos on the branch) and after the merge it will apply all policies as defined in the file. It will also alert on a policy that is missing from the repo but won’t remove it. Thus making who is excluded from masking now a matter of a pull request and the approver’s name.
@@ -664,6 +682,8 @@ WHERE c.table_schema NOT IN ('information_schema', 'governance')
   AND c.column_name RLIKE '(?i)(email|phone|iban|salary|birth)'
   AND t.tag_name IS NULL;
 ```
+
+[The query for personal columns without a tag](abac-platform/sql/untagged.sql)
 
 This is just a hint since the name doesn't say much about the data. A proper solution would be to use [Data Classification][16] which can actually tag based on the data. This would be more suitable when you have a lot of tables.
 

@@ -73,6 +73,8 @@ module workspace 'br/public:avm/res/databricks/workspace:0.12.1' = {
 output workspaceUrl string = 'https://${workspace.outputs.workspaceUrl}'
 ```
 
+[The Bicep file for the workspace](files/main.bicep)
+
 And then provision it and log in to the returned workspace:
 
 ```powershell
@@ -114,6 +116,8 @@ targets:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
 ```
 
+[The bundle](files/databricks.yml)
+
 The notebook `src/report.py` delays importing the helper module by four minutes. Why? To answer the second question:
 
 ```python
@@ -129,6 +133,8 @@ from message import VERSION  # imported four minutes into the run
 
 dbutils.notebook.exit(f"notebook version 1, helper version {VERSION}")
 ```
+
+[The notebook of the job](files/src/report.py)
 
 The helper `src/message.py` is one line:
 
