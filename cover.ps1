@@ -105,6 +105,15 @@ param(
     [Parameter(ParameterSetName = 'Prompt')]
     [switch] $Wide,
 
+    # The words and the numbers that a wide picture may show, each as it is spelled. Say in -Prompt where they
+    # stand. Without it the address of the site is the only text.
+    [Parameter(ParameterSetName = 'Prompt')]
+    [string[]] $Label,
+
+    # What the magenta is for, such as 'the piece that does not fit'. Without it: one small accent at most.
+    [Parameter(ParameterSetName = 'Prompt')]
+    [string] $Magenta,
+
     # A picture for inside the post.
     [Parameter(Mandatory, ParameterSetName = 'Picture')]
     [string] $Picture,
@@ -235,6 +244,12 @@ if ($Prompt) {
     $arguments = @('prompt', $Prompt)
     if ($Wide) {
         $arguments += '--wide'
+    }
+    foreach ($word in $Label) {
+        $arguments += '--label', $word
+    }
+    if ($Magenta) {
+        $arguments += '--magenta', $Magenta
     }
     $lines = @(Invoke-CoverTool -Arguments $arguments -Failure 'The prompt could not be made.')
     # A line that the tool says about the style is not part of the prompt.

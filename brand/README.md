@@ -126,6 +126,14 @@ everybody.
   ./cover.ps1 -Picture ~/Downloads/servers.png -Post posts/<folder> -Name servers.jpg
   ```
 
+  A wide prompt asks for the address of the site, `idontlikeai.dev`, small and grey in the bottom right corner,
+  where a diagram has it too. `-Label overwrite, immutable` names the words and the numbers the picture may
+  show besides it, and `-Magenta 'the piece that does not fit'` says what the magenta is for. Look at what
+  comes back: a generator cannot spell much.
+
+- **An agent generates it with the Higgsfield CLI**, when it is asked to. The steps, the model and its settings
+  are in [.claude/skills/post-picture/SKILL.md](../.claude/skills/post-picture/SKILL.md).
+
 - **A screenshot of a terminal** shows the command and its answer and nothing around them. One terminal, one
   colour scheme, one font size and one width for every post, so that two screenshots under each other line up.
   Save it as PNG, and look for a name, a key or an address that should not be in it.

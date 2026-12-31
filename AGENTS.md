@@ -63,6 +63,9 @@ To publish from this machine instead of through the workflow:
   image generator comes from `./cover.ps1 -Prompt`, not from your own words, and a cover from `./cover.ps1`:
   both stay on this machine. What a picture says, `feature_image_alt`, is the author's like the rest of the
   words: propose it, do not write it.
+- **A picture is generated when its author asks for it.** While you write a post, leave a placeholder. When
+  asked, say the model, its settings, what it costs and the prompt, and wait for a yes: generating spends
+  credits and sends the prompt to Higgsfield. `.claude/skills/post-picture/SKILL.md` has the steps.
 - **A script passes `-WhatIf` on by name**, `-WhatIf:$WhatIfPreference`, to every command of the module that
   changes something. The `-WhatIf` of a script does not reach the commands of a module by itself; without it a
   dry run changes the site.
@@ -224,6 +227,7 @@ site, every time it makes something. [brand/README.md](brand/README.md) says wha
 
 ```powershell
 ./cover.ps1 -Prompt 'a laptop that receives two settings'   # the prompt for a picture, with the style around it
+./cover.ps1 -Prompt 'two clocks' -Wide -Label before, after # for inside a post: wide, with labels and the address
 ./cover.ps1 posts/<folder> -Image ~/Downloads/picture.png   # the cover: the title of the post next to the picture
 ./cover.ps1 -Refresh                                        # the covers that are behind on their post or the theme
 ./cover.ps1 -Check                                          # every cover against the rules
