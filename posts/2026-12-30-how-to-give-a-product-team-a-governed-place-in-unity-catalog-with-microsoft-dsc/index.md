@@ -1,6 +1,6 @@
 ---
 title: "How to give a product team a governed place in Unity Catalog with Microsoft DSC"
-status: draft            # published puts the post on the site
+status: published           # published puts the post on the site
 tags: ["Databricks", "Microsoft Desired State Configuration v3", "Azure"]
 custom_excerpt: "One configuration document that takes a product team from a storage container to a catalog they can work in."
 feature_image: images/cover.jpg

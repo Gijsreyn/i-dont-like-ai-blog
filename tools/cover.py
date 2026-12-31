@@ -10,7 +10,7 @@ files on this machine.
     cover POST [--image FILE] [--focus X,Y]   the cover of a post: its title next to its picture
     refresh FOLDER... [--all] [--dry-run]     the covers that are missing or no longer what their post says
     adopt FOLDER --plan FILE [--dry-run]      the posts that have a cover of their own: give them the house style
-    prompt SUBJECT [--wide]                   the text for an image generator, with the style in it
+    prompt SUBJECT [--wide] [--label L]...    the text for an image generator, with the style in it
     picture SOURCE OUTPUT                     a picture for inside a post, sized and made light
     check FOLDER...                           every cover of these posts and pages against the rules
     sheet OUTPUT --posts FOLDER               the covers next to each other, as a card cuts them
@@ -47,6 +47,7 @@ COVER_NAME = "cover.jpg"      # what the cards of the site and a shared link sho
 ART_NAME = "cover-art.jpg"    # the picture inside it, kept so that the cover can be made again
 ART_SIZE = 1200
 LAYOUT = 3                    # one higher after a change to how a cover is drawn: every cover is then made again
+SITE_ADDRESS = "idontlikeai.dev"  # on a picture inside a post: a generator is asked to write it there
 MARK = b"cover:"              # in front of the mark of a cover, in the comment of its file
 
 MARGIN = 112                  # the list view of a tag and a shared link cut a little off every side
@@ -703,11 +704,23 @@ def command_adopt(arguments: argparse.Namespace) -> None:
         print("The pictures the posts had are still in their folders. A post points to images/cover.jpg now.")
 
 
+def quoted(words: list[str]) -> str:
+    """"a", "b" and "c", as a sentence names them."""
+    words = [f'"{word}"' for word in words]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
 def command_prompt(arguments: argparse.Namespace) -> None:
     style = load_style(arguments.theme)
     subject = arguments.subject.strip().rstrip(".")
+    labels = [label.strip() for label in arguments.label or [] if label.strip()]
+    if labels and not arguments.wide:
+        fail("A label is for a wide picture, inside a post. On a cover the title is the only text.")
     shape = ("Wide, 16:9. The subject in the middle" if arguments.wide else "Square, 1:1. The subject in the middle")
-    print("\n".join((
+    magenta = (f"Magenta, {style['neon'][0]}, only for {arguments.magenta.strip().rstrip('.')}." if arguments.magenta
+               else f"At most one small accent in magenta, {style['neon'][0]}.")
+    white = "White only for the labels and a small highlight." if labels else "White only for a small highlight."
+    lines = [
         "An illustration for a technical blog with a dark look, like deep space.",
         f"Subject: {subject}.",
         "Style: clean line art that glows, as if drawn with thin lines of light. One line weight, rounded corners,",
@@ -715,11 +728,28 @@ def command_prompt(arguments: argparse.Namespace) -> None:
         "no photograph, no realistic shading.",
         f"Colours: the background is one flat near-black, {style['background']}, from edge to edge, with nothing in it.",
         f"The lines are cyan, {style['primary']}. Blue, {style['accent'][1]}, for depth and for fills.",
-        f"At most one small accent in magenta, {style['neon'][0]}. White only for a small highlight. No other colours.",
-        f"Composition: {shape}, with empty space on every side.",
-        "Never: text, letters, numbers, logos, the interface or the wallpaper of a real product, people, hands,",
-        "faces, a watermark, a frame or a border.",
-    )))
+    ]
+    if arguments.wide:
+        # A picture inside a post carries the address of the site, small, where the diagrams have it too. A cover
+        # does not: its name is set here, in the font of the site.
+        name = f'"{SITE_ADDRESS}", spelled exactly like that, once, small, in the bottom right corner'
+        look = f"muted grey-blue {style['text_muted']}, without glow."
+        lines += [
+            f"{magenta} {white} No other colours, except the grey of the website name.",
+            f"Composition: {shape}, with empty space on every side.",
+            (f"Text: the labels {quoted(labels)} as described, in a plain sans-serif font. And {name}, {look}"
+             if labels else f"Text: only {name}, in a plain sans-serif font, {look}"),
+            "Never: any other text, letters or numbers, logos, the interface or the wallpaper of a real product, people,",
+            "hands, faces, a frame or a border.",
+        ]
+    else:
+        lines += [
+            f"{magenta} {white} No other colours.",
+            f"Composition: {shape}, with empty space on every side.",
+            "Never: text, letters, numbers, logos, the interface or the wallpaper of a real product, people, hands,",
+            "faces, a watermark, a frame or a border.",
+        ]
+    print("\n".join(lines))
 
 
 def command_picture(arguments: argparse.Namespace) -> None:
@@ -838,6 +868,8 @@ def main() -> None:
     prompt = commands.add_parser("prompt")
     prompt.add_argument("subject")
     prompt.add_argument("--wide", action="store_true")
+    prompt.add_argument("--label", action="append")
+    prompt.add_argument("--magenta")
     prompt.set_defaults(run=command_prompt)
 
     picture = commands.add_parser("picture")
