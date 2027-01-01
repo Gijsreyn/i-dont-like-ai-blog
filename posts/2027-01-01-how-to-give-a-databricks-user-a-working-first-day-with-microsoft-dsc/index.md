@@ -2,7 +2,7 @@
 title: "How to give a Databricks user a working first day with Microsoft DSC"
 status: draft            # published puts the post on the site
 tags: ["Databricks", "Microsoft Desired State Configuration v3", "Azure"]
-custom_excerpt: "Compute, a warehouse, secrets and a Git folder: all contained in one configuration document. User edition."
+custom_excerpt: "Compute, a warehouse, secrets and a Git folder: all contained in one configuration document."
 feature_image: images/cover.jpg
 ---
 
