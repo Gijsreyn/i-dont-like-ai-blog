@@ -87,6 +87,8 @@ resources:
 
 The permissions are just one group and one permission. There's only `CAN_USE` in the compute policy. I didn't add the analysts to this doc, so they won't even notice it's there. I'll give them a warehouse.
 
+![Figure 2: Four workers. No room for a fifth.][15]
+
 ## A warehouse and the correct default
 
 In the same doc, append the following blocks:
@@ -165,6 +167,8 @@ Note the `.secureString` in the expression. The engine stores your secure value 
 
 `string_value` is only settable. Databricks will never read this value. It won't appear when you `get` anything, in an export or in a preview. There are two implications for this. Whenever you apply, Databricks will overwrite the value. How can the resource know if it's been updated? Second, every time Databricks does a drift check, it flags this single property as differing. Use `string_value` to mean "cannot be checked". Then forget about trying to figure out who modified it.
 
+![Figure 3: What DSC can set but cannot check][16]
+
 ## The code
 
 ```yaml
@@ -233,9 +237,12 @@ I get an error if I specify a different scope. These guys have `READ`.
 ```sql
 SELECT * FROM curated.orders;
 ```
+
 The analyst has no compute policy and can't start a cluster. They didn't want to.
 
 **Both** read the team's code from the workspace browser, from the branch production is running on.
+
+![Figure 4: Same workspace, different first day][17]
 
 There's no runtime, node type, or catalog selected. That's a platform. They're still available. Someone must have once decided which to use, documented the decision, and had it reviewed.
 
@@ -296,3 +303,6 @@ Doesn't your resource exist? [Open an issue][12] and tell me what you need to co
 [12]: https://github.com/LibreDsc/dsc-databricks/issues
 [13]: https://learn.microsoft.com/azure/databricks/admin/clusters/personal-compute
 [14]: images/series-map.jpg
+[15]: images/compute-policy.jpg
+[16]: images/write-only-secret.jpg
+[17]: images/day-one.jpg
